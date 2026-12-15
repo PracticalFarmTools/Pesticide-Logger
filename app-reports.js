@@ -64,7 +64,7 @@ function initReports() {
       updateReportCount();
     });
   });
-  $('#report-csv').addEventListener('click', downloadCsv);
+  $('#report-csv').addEventListener('click', () => downloadCsv());
   $('#report-print').addEventListener('click', printReport);
   if ($('#report-state-pack')) $('#report-state-pack').addEventListener('click', downloadStatePack);
   if ($('#report-certifier')) $('#report-certifier').addEventListener('click', printCertifierPacket);
@@ -141,7 +141,7 @@ function csvEscape(v) {
 }
 
 function downloadCsv(apps) {
-  apps = apps || reportApps();
+  apps = Array.isArray(apps) ? apps : reportApps();
   if (!apps.length) { toast('No records match the filter'); return; }
   const header = [
     'Record ID', 'Compliance Status', 'Compliance Complete', 'Draft', 'Deleted',

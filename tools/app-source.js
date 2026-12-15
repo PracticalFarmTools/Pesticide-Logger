@@ -11,7 +11,7 @@ function appFiles() {
 }
 
 function appSource() {
-  return appFiles().map((f) => fs.readFileSync(path.join(root, f), 'utf8')).join('\n');
+  return appFiles().map((f) => fs.readFileSync(path.join(root, f), 'utf8').replace(/\r\n/g, '\n')).join('\n');
 }
 
 module.exports = { appFiles, appSource };

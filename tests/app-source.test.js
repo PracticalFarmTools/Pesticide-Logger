@@ -74,7 +74,7 @@ check('each app file is strict and has no leftover wrapper', () => {
   for (const f of files) {
     const src = fs.readFileSync(path.join(root, f), 'utf8');
     const code = src.replace(/^\/\*[\s\S]*?\*\/\s*/, '');
-    assert.ok(code.startsWith("'use strict';\n"), f + ' starts strict, with no wrapper around it');
+    assert.ok(/^'use strict';\r?\n/.test(code), f + ' starts strict, with no wrapper around it');
   }
 });
 

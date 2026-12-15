@@ -1,6 +1,6 @@
 # Pesticide Logger — Terms of Use, License & Privacy
 
-_Last updated: 2026-09-24. Plain-English summary first; farmers are busy._
+_Last updated: 2026-12-15. Plain-English summary first; farmers are busy._
 
 ## The short version
 
@@ -96,9 +96,14 @@ RELIANCE ON ITS COMPLIANCE FIELDS, DEADLINES, OR INTERVAL CALCULATIONS.
 Recordkeeping obligations are yours. Verify requirements with your state
 agency and always follow the product label.
 
-## 6. Open source
+## 6. Proprietary software & third-party components
 
-The application source code is MIT-licensed (see the `LICENSE` file at the
-repository root). The paid license applies to
-the *service of issued keys* that unlock use of the hosted app, not the
-code itself — you may read, audit, or self-host the source.
+Pesticide Logger, its source code, documentation, and state regulatory
+compilations are proprietary commercial software — All Rights Reserved (see
+the `LICENSE` file). A paid license key grants a non-transferable license for
+one farm operation across its own devices; copying, redistributing, reselling,
+self-hosting for others, or bypassing the license-key check is not permitted.
+
+Bundled third-party open-source components in `vendor/` and `api/_vendor/`
+(Leaflet, Tesseract.js, ZXing, pdf.js, Inter, and Outfit) remain governed by
+their respective open-source licenses.

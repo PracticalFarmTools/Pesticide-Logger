@@ -65,7 +65,7 @@ can take a card. Do not mark the catalog Active first.
    `node tools/sign-license.js --name "Jane Farmer" --email jane@example.com --mail`
    and paste the printed letter into the order-delivery email. Add
    `--expires YYYY-MM-DD` for annual keys. Omit `--expires` for perpetual.
-4. **Then** set `BUY_URL` in `app.js` to that real checkout URL and
+4. **Then** set `BUY_URL` in `app-license.js` to that real checkout URL and
    deploy this origin. Empty is the honest state until that URL exists.
 5. **The app verifies offline.** Keys are ECDSA P-256 signatures checked by
    WebCrypto on the farmer's device. No server, no phone-home, works in a

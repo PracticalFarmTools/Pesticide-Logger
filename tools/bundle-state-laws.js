@@ -452,7 +452,7 @@ function main(argv) {
   const base = loadBaseFields();
   const src = generatedSource(meta, states, base);
   if (args[0] === '--check') {
-    const current = fs.readFileSync(runtimePath, 'utf8');
+    const current = fs.readFileSync(runtimePath, 'utf8').replace(/\r\n/g, '\n');
     if (current !== src) {
       console.error('state_pesticide_laws.js is stale. Run: node tools/bundle-state-laws.js');
       process.exit(1);

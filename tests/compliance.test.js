@@ -181,29 +181,40 @@ check('every state has a recordDeadline unit', () => {
   assert.strictEqual(STATE_LAWS.WA.recordDeadline.unit, 'sameDay');
 });
 
+function localYmd(iso) {
+  const d = new Date(iso);
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+function localYmdH(iso) {
+  const d = new Date(iso);
+  const p = (n) => String(n).padStart(2, '0');
+  return `${localYmd(iso)}T${p(d.getHours())}`;
+}
+
 check('business-day deadline skips weekends (real deadline.js)', () => {
   // Friday application → 2 business days → Tuesday
   const fri = { date: '2026-07-31', endTime: '16:00' }; // Friday
   const due = DeadlineUtils.computeRecordDueAtFromLaw(STATE_LAWS.FL, fri);
   const d = new Date(due);
   assert.strictEqual(d.getDay(), 2, 'expected Tuesday'); // 0=Sun
-  assert.strictEqual(d.toISOString().slice(0, 10), '2026-08-04');
+  assert.strictEqual(localYmd(due), '2026-08-04');
 
   // Monday → 3 business days → Thursday (MO)
   const mon = { date: '2026-07-27', endTime: '10:00' };
   const dueMo = DeadlineUtils.computeRecordDueAtFromLaw(STATE_LAWS.MO, mon);
-  assert.strictEqual(new Date(dueMo).toISOString().slice(0, 10), '2026-07-30');
+  assert.strictEqual(localYmd(dueMo), '2026-07-30');
 });
 
 check('same-day and hours deadlines', () => {
   const app = { date: '2026-07-31', endTime: '09:00' };
   const same = DeadlineUtils.computeRecordDueAtFromLaw(STATE_LAWS.WA, app);
-  assert.ok(same.includes('2026-07-31'));
+  assert.strictEqual(localYmd(same), '2026-07-31');
   const hourly = DeadlineUtils.computeRecordDueAtFromLaw(
     { recordDeadline: { count: 24, unit: 'hours' }, recordWithinHours: 24 },
     app
   );
-  assert.strictEqual(new Date(hourly).toISOString().slice(0, 13), '2026-08-01T09');
+  assert.strictEqual(localYmdH(hourly), '2026-08-01T09');
 });
 
 check('unit none: a rule with no clock claims no due date; the app prefers the current law', () => {
@@ -223,9 +234,9 @@ check('privateRecordDeadline replaces the clock for private applicators only', (
     privateRecordDeadline: { count: 14, unit: 'calendarDays' }
   };
   const app = { date: '2026-07-01', endTime: '09:00' };
-  assert.strictEqual(DeadlineUtils.computeRecordDueAtFromLaw(law, app, 'private').slice(0, 10), '2026-07-15');
-  assert.strictEqual(new Date(DeadlineUtils.computeRecordDueAtFromLaw(law, app, 'commercial')).toISOString().slice(0, 13), '2026-07-03T09');
-  assert.strictEqual(new Date(DeadlineUtils.computeRecordDueAtFromLaw(law, app)).toISOString().slice(0, 13), '2026-07-03T09');
+  assert.strictEqual(localYmd(DeadlineUtils.computeRecordDueAtFromLaw(law, app, 'private')), '2026-07-15');
+  assert.strictEqual(localYmdH(DeadlineUtils.computeRecordDueAtFromLaw(law, app, 'commercial')), '2026-07-03T09');
+  assert.strictEqual(localYmdH(DeadlineUtils.computeRecordDueAtFromLaw(law, app)), '2026-07-03T09');
   const noCommercialClock = { recordDeadline: { count: null, unit: 'none' }, recordWithinHours: null,
     privateRecordDeadline: { count: 14, unit: 'calendarDays' } };
   assert.strictEqual(DeadlineUtils.computeRecordDueAtFromLaw(noCommercialClock, app, 'commercial'), null);
@@ -252,7 +263,7 @@ check('HH:MM:SS application times still produce record deadlines', () => {
     app
   );
   assert.ok(due, 'deadline must not be null for HH:MM:SS');
-  assert.strictEqual(new Date(due).toISOString().slice(0, 13), '2026-08-01T16');
+  assert.strictEqual(localYmdH(due), '2026-08-01T16');
 });
 
 check('EPA product-name charset allows percent signs and hyphens', () => {
@@ -287,14 +298,14 @@ check('privateDuty none means state matrix should not apply to private users', (
   assert.strictEqual(apply, false);
 });
 
-check('source files advertise v2.9.57 + deadline/license wiring', () => {
+check('source files advertise v2.9.58 + deadline/license wiring', () => {
   const app = appSource();
   const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  assert.ok(app.includes('v2.9.57'));
-  assert.ok(sw.includes('pesticide-logger-v2.9.57'));
+  assert.ok(app.includes('v2.9.58'));
+  assert.ok(sw.includes('pesticide-logger-v2.9.58'));
   assert.ok(sw.includes("const LAWS_EDITION = '2026-09-24'"));
-  assert.ok(!html.includes('v2.9.57'), 'version stays out of the header and About copy');
+  assert.ok(!html.includes('v2.9.58'), 'version stays out of the header and About copy');
   assert.ok(html.includes('class="header-sub">Practical Farm Tools</span>'));
   assert.ok(!/header-sub">[^<]*v\d/.test(html));
   assert.ok(html.includes('id="header-check-update"'), 'Check for app updates lives in Settings');
@@ -463,8 +474,8 @@ check('cab UX: compact spray log, library-first lists, quieter home, calc copy, 
   assert.ok(app.includes('addingCorners = mappedRings().length === 0'));
   assert.strictEqual(i18n.ES['Log this spray'], 'Registrar esta aspersión');
   assert.strictEqual(i18n.FR['Check for updates'], 'Rechercher des mises à jour');
-  assert.ok(app.includes("const APP_VERSION = 'v2.9.57'"));
-  assert.ok(!html.includes('v2.9.57'));
+  assert.ok(app.includes("const APP_VERSION = 'v2.9.58'"));
+  assert.ok(!html.includes('v2.9.58'));
 });
 
 check('ship-ready: EPA host honesty, install timing, checkout note', () => {
@@ -490,7 +501,7 @@ check('ship-ready: EPA host honesty, install timing, checkout note', () => {
 });
 
 check('empty first-run home hides zeros until a field or log exists', () => {
-  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8').replace(/\r\n/g, '\n');
   const app = appSource();
   const i18n = require(path.join(root, 'i18n.js'));
   const first = html.indexOf('id="dash-first-run"');
@@ -952,7 +963,7 @@ check('share plays: public page, generic CSV chooser, restore card, one-pagers',
   assert.ok(start.includes('grower’s book') || start.includes("grower's book"));
   assert.ok(!/SprayLedger|Farm Spray Pro|AgriXP/.test(start), 'public page does not name other products');
   assert.ok(!start.includes('Names on those buttons'));
-  assert.ok(!start.includes('v2.9.57'), 'public page keeps version out of copy');
+  assert.ok(!start.includes('v2.9.58'), 'public page keeps version out of copy');
   assert.ok(start.includes('id="start-copy-link"'));
   assert.ok(start.includes('mailto:practicalfarmtools@gmail.com') && inspector.includes('mailto:practicalfarmtools@gmail.com') &&
     extension.includes('mailto:practicalfarmtools@gmail.com'), 'public human on all three pages');
@@ -1441,7 +1452,7 @@ check('v2.9.46: tab-nav offset never pins the sticky Save bar under the nav', ()
 
 check('v2.9.46: product library opens the editor from a row and stacks as cards on phones', () => {
   const app = appSource();
-  const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
+  const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8').replace(/\r\n/g, '\n');
   assert.ok(app.includes('<tr class="product-row" data-open-product="${p.id}">'));
   assert.ok(app.includes("if (e.target.closest('a, button, input, select, textarea')) return;"), 'Delete and links do not also open the editor');
   assert.ok(app.includes("addFromLabel(p, 'prod-rei')") && app.includes("addFromLabel(p, 'prod-phi')"), 'empty REI / PHI offer the label path');
@@ -1487,7 +1498,7 @@ check('v2.9.48: iOS Safari tab gets the Safari-can-clear-this-book line ahead of
 
 check('v2.9.48: WPS application-info print in Reports and beside the REI board', () => {
   const app = appSource();
-  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8').replace(/\r\n/g, '\n');
   assert.ok(html.includes('id="report-wps-info"') && html.includes('id="dash-wps-info"'));
   assert.ok(html.indexOf('id="dash-wps-info"') - html.indexOf('id="dash-rei-board"') < 200, 'next to the REI board');
   assert.ok(app.includes("$('#report-wps-info').addEventListener('click', printWpsApplicationInfo)"));
@@ -1498,7 +1509,7 @@ check('v2.9.48: WPS application-info print in Reports and beside the REI board',
 
 check('v2.9.49: spray history stacks as cards on phones; Edit / Delete never scroll off', () => {
   const app = appSource();
-  const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
+  const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8').replace(/\r\n/g, '\n');
   assert.ok(app.includes('<table class="record-table history-table">'));
   ['Date', 'Product', 'Field / crop', 'Area', 'Total applied', 'Applicator']
     .forEach((l) => assert.ok(app.includes(`data-label="\${esc(tr('${l}'))}"`), l));
@@ -1679,6 +1690,15 @@ check('v2.9.57: shed, season limits, work orders, site pins, PHI sheet, wall scr
   assert.ok(html.includes('id="map-site-pin"') && html.includes('id="report-phi-sheet"') && html.includes('id="wall-screen"'));
   assert.ok(sync.includes('WorkOrder.isWorkOrder') && sync.includes('function reiBoardRows'));
   assert.ok(!fs.readFileSync(path.join(root, 'compliance.js'), 'utf8').includes('seasonLimits'));
+});
+
+check('v2.9.58: proprietary commercial license (no MIT claim in app or LICENSE)', () => {
+  const lic = fs.readFileSync(path.join(root, 'LICENSE'), 'utf8');
+  const terms = fs.readFileSync(path.join(root, 'TERMS.md'), 'utf8');
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.ok(lic.includes('All Rights Reserved') && !lic.includes('MIT License'));
+  assert.ok(terms.includes('Proprietary') && !terms.includes('MIT-licensed'));
+  assert.ok(!html.includes('MIT-licensed') && html.includes('All rights reserved'));
 });
 
 if (failed) {

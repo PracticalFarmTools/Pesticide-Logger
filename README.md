@@ -1,4 +1,4 @@
-# Pesticide Logger v2.9.57
+# Pesticide Logger v2.9.58
 
 **Offline-first pesticide record keeping for real farms.**
 Part of the [Practical Farm Tools](https://github.com/PracticalFarmTools) suite. Licensed software with
@@ -52,6 +52,12 @@ application at the repository root.
 | **Clerk tools paper cannot keep** | Home names keep-until year, incomplete, and overdue. Reports prints a **season binder** (not an agency form). CSV import says drafts are incomplete on purpose. |
 | **Celsius & metric reference** | Spray records stay US customary. The log shows °C next to stored °F; tank-mix results add a conversion reference (ha, L, L/ha, mL). CSV and inspector packs still use Fahrenheit and gallons. |
 | **Smarter backup merge** | Newest `updatedAt` wins; audit histories union; trial start and license key merge conservatively (earliest trial wins, local key kept). Device nicknames stay per-device. A full backup is one JSON file with the farm file **and** attached JPEG photos. Older record-only backups still restore; the app says so if photos are missing. |
+| **Chemical shed inventory** | Voluntary on-hand tracking under Products → Shed inventory. Derived from purchases, physical counts, other outs (spill/return/disposal), and logged sprays (nothing written at spray time so multi-device merges never double-subtract). Lot buckets, reorder points, printable/shareable reorder list, and year-end inventory CSV/print. |
+| **Season limits & resistance rotation** | Label-typed season max per acre or 1,000 sq ft, max applications, minimum retreat days, max consecutive sprays, and FRAC/IRAC/HRAC/WSSA resistance groups. Warns before save and on work orders; never blocks compliance or fills values from EPA. |
+| **Spray work orders** | Build a tank-mix plan in the shop, export a merge-only `.json` work order to the cab phone, and tap its chip on Spray Log to pre-fill field and mix. Only the applicator’s Save creates an official spray record; sticky merge marks the order done back at the shop. |
+| **Sensitive-site pins** | Pin beehives, organic neighbors, wells, water, schools, or residences on the field map. Spray Log warns when recorded wind blows downwind (±45° cone) within the configured alert distance (¼, ½, or 1 mi) and offers one-tap **Add to note**. |
+| **Buyer PHI-cleared sheet** | Reports → **Print PHI sheet for a harvest**: pick crop, fields, harvest date, and lot label. Lists sprays inside or reaching into the season and marks Cleared only when every product row has a PHI ≤ harvest date (missing PHI flags Unknown). |
+| **Shop wall screen** | Full-viewport live REI board from Home → **Wall screen** with Screen Wake Lock, fullscreen support, 60 s + expiry auto-refresh, and last-gather honesty timestamp. |
 | **Offline-first PWA** | Installable; core logging works with no connectivity after first load. |
 
 ## Compliance scope (read this)
@@ -159,6 +165,9 @@ node --check camera-scan.js
 node --check farm-scale.js
 node --check farm-file.js
 node --check mix-calc.js
+node --check season-limits.js
+node --check shed.js
+node --check work-order.js
 node --check csv-import.js
 node --check field-map.js
 node --check units.js
@@ -185,8 +194,13 @@ node tests/farm-file.test.js
 node tests/i18n.test.js
 node tests/units.test.js
 node tests/mix-calc.test.js
+node tests/season-limits.test.js
+node tests/shed.test.js
+node tests/work-order.test.js
 node tests/csv-import.test.js
 node tests/field-map.test.js
+node tests/start.test.js
+node tests/watch-citations.test.js
 ```
 
 Browser smoke test (maintainer tooling in `tools/smoke/`, its own lockfile; the app
@@ -225,10 +239,13 @@ onepager.js                Print button for the one-pagers
 styles.css                 Theme + print stylesheet
 app.js                     UI core: storage, helpers, tab nav (loads first)
 app-*.js                   UI by area: settings, products (EPA), fields, log,
-                           label finder, dashboard, calculator, reports, sync, map, reminders,
-                           photos, weather, license, boot (loads last). Plain
+                           label finder, dashboard, calculator, reports, sync, shed, plans,
+                           map, reminders, photos, weather, license, boot (loads last). Plain
                            scripts sharing one global scope; order is index.html
 mix-calc.js                Tank-mix / rate math (acres, gal, product amounts)
+season-limits.js           Label-typed season max, retreat interval, and FRAC/IRAC/HRAC/WSSA rotation warnings
+shed.js                    Voluntary chemical shed inventory math (purchases, counts, sprays, lots, reorder)
+work-order.js              Merge-only work-order file builder and inspector
 csv-import.js              Spreadsheet parse + draft-record builder
 field-map.js               Geodesic field-ring area and perimeter
 store.js                   IndexedDB-primary farm persistence (localStorage is a boot cache)
@@ -267,5 +284,8 @@ archive/vercel-2026.1.0/   Historical recovered deployment (reference only)
 
 ## License
 
-The application source is MIT-licensed (see `LICENSE` and `TERMS.md` §6). Use of the hosted
-app after the 30-day trial requires a paid license key.
+Proprietary commercial software — All Rights Reserved (see `LICENSE` and
+`TERMS.md` §6). Use of the application after the 30-day evaluation trial
+requires a valid paid license key issued by Practical Farm Tools. Bundled
+third-party open-source components in `vendor/` and `api/_vendor/` remain
+under their respective open-source licenses.

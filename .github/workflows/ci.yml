@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Syntax check all JS files
+        run: |
+          for f in *.js api/*.js; do
+            node --check "$f"
+          done
+
+      - name: Run unit test suites
+        run: |
+          for t in tests/*.test.js; do
+            echo "=== $t ==="
+            node "$t"
+          done
+
+      - name: Verify state laws bundle is current
+        run: node tools/bundle-state-laws.js --check
+
+      - name: Verify i18n dictionary has no stale keys
+        run: |
+          out="$(node tools/check-i18n-keys.js)"
+          echo "$out"
+          echo "$out" | grep -q "Nothing stale"

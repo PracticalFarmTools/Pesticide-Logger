@@ -1,7 +1,7 @@
 # Owner next — what only you can do
 
-**App is v2.9.57.** Product grade (2026-09-26 against v2.9.50; v2.9.51–52 fix its findings; URL/payment out
-of scope): `docs/seller-grade-report.md` — **A−**. Listing paste:
+**App is v2.9.58.** Product grade (2026-09-26 against v2.9.50; v2.9.51–52 fix its findings; URL/payment out
+of scope): `docs/seller-grade-report.md` — **A−**. License is now **Proprietary / All Rights Reserved** (`LICENSE`, `TERMS.md` §6). Listing paste:
 `docs/suite-listing.md`. Merchant: **Lemon Squeezy** (`docs/lemonsqueezy.md`).
 This file is the **order**. Do not skip. Do not attach
 `pesticide.practicalfarmtools.com` and do not mark the catalog Active until
@@ -39,19 +39,15 @@ text, and a way to take a card without a license server.
 
 ---
 
-## 1. Rewrite the catalog card (today)
+## 1. Rewrite the catalog card (verified done 2026-12-15)
 
-The homepage source is `practical-farm-tools-home/index.html` in
-`PracticalFarmTools/fsma-calculator-2026`. The card title is **Pesticide
-Logger** (not “& Database”). The blurb does not say Syncs. The badge stays
-**Coming soon** and the button stays disabled. There is no Open link.
+The homepage card at `practicalfarmtools.com` (sourced from `practical-farm-tools-home/index.html` in
+`PracticalFarmTools/fsma-calculator-2026`) now uses the honest offline/file-sync blurb and a disabled
+**In Development** button. Leave it disabled until the Lemon Squeezy product URL exists and
+`pesticide.practicalfarmtools.com` answers. Then switch to **Active — 30-day trial, no card**.
 
-Leave status **Coming soon** until the Lemon Squeezy product URL exists and
-`pesticide.practicalfarmtools.com` answers. Then switch to
-**Active — 30-day trial, no card**.
-
-Drop: “& Database.” Drop: “Syncs when connected” as a cloud. Keep: data
-stays on the device; catch-up is a file.
+Also flip the `PracticalFarmTools/Pesticide-Logger` GitHub repository from **Public** to **Private** in
+GitHub Settings if you want to restrict public browsing of the proprietary source.
 
 ---
 

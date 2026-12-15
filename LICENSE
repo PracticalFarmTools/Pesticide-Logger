@@ -1,21 +1,37 @@
-MIT License
+Proprietary Software License — All Rights Reserved
 
 Copyright (c) 2026 Kyle Spear / Practical Farm Tools
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+This software and its associated documentation, source code, state regulatory
+compilations, and assets (the "Software") are proprietary and confidential
+commercial software owned by Kyle Spear / Practical Farm Tools.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+1. License Grant
+   Use of the Software is permitted only during an authorized evaluation trial
+   or under a valid, paid license key issued by Practical Farm Tools for a
+   single farm operation across its own devices, subject to the Terms of Use
+   in TERMS.md.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+2. Restrictions
+   Except as expressly authorized in writing by Practical Farm Tools, you may
+   not:
+   - copy, reproduce, redistribute, sublicense, sell, rent, lease, or host the
+     Software for others;
+   - modify, adapt, translate, or create derivative works of the Software;
+   - remove, disable, or circumvent the license-key verification or trial
+     controls; or
+   - remove or alter any copyright, trademark, or proprietary notices.
+
+3. Third-Party Open-Source Components
+   The Software bundles third-party open-source libraries and fonts located in
+   vendor/ and api/_vendor/ (including Leaflet, Tesseract.js, ZXing, pdf.js,
+   Inter, and Outfit). Those components remain governed by their respective
+   open-source licenses, whose texts are included alongside them.
+
+4. Disclaimer of Warranty
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL
+   THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES, FINES,
+   CROP LOSS, OR OTHER LIABILITY ARISING FROM, OUT OF, OR IN CONNECTION WITH
+   THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

@@ -200,6 +200,35 @@ async function run() {
     assert.ok(/524-549/.test(res.body.error));
   });
 
+  await check('recovers from repeated upstream ECONNRESET resets within retry budget', async () => {
+    const orig = global.fetch;
+    let attempts = 0;
+    global.fetch = async () => {
+      attempts++;
+      if (attempts < 3) {
+        const e = new Error('fetch failed');
+        e.cause = { code: 'ECONNRESET' };
+        throw e;
+      }
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          items: [{ eparegno: '62719-621', productname: 'ENTRUST SC', product_status: 'Active', companyinfo: [{ name: 'CORTEVA' }] }]
+        })
+      };
+    };
+    try {
+      const res = mockRes();
+      await handler(mockReq({ reg: '62719-621' }), res);
+      assert.strictEqual(res.statusCode, 200);
+      assert.strictEqual(attempts, 3);
+      assert.strictEqual(res.body.results[0].epaRegNo, '62719-621');
+    } finally {
+      global.fetch = orig;
+    }
+  });
+
   if (failed) {
     console.error(`\n${failed} epa-proxy check(s) failed.`);
     process.exit(1);

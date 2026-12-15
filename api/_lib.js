@@ -4,6 +4,8 @@
 const EPA_BASE = 'https://ordspub.epa.gov/ords/pesticides/cswu';
 const USER_AGENT = 'PracticalFarmTools-PesticideLogger/2.3';
 const UPSTREAM_TIMEOUT_MS = 9000;
+const RETRY_BUDGET_MS = 14000;
+const MAX_PPLS_ATTEMPTS = 4;
 
 // In-memory per-IP rate limit. This only protects a single warm function
 // instance (it resets on cold start and isn't shared across regions), so it
@@ -41,7 +43,7 @@ function cleanText(s) {
 async function fetchPpls(pplsPath) {
   const started = Date.now();
   let lastError = null;
-  for (let attempt = 0; attempt < 2; attempt++) {
+  for (let attempt = 0; attempt < MAX_PPLS_ATTEMPTS; attempt++) {
     try {
       const upstream = await fetch(EPA_BASE + pplsPath, {
         headers: { Accept: 'application/json', 'User-Agent': USER_AGENT },
@@ -53,10 +55,12 @@ async function fetchPpls(pplsPath) {
       return { status: upstream.status, items: payload.items || [] };
     } catch (error) {
       lastError = error;
-      // One quick retry for a reset or 5xx; a slow timeout is not retried
-      // here (the browser retries once) so the function stays under its limit.
-      if (Date.now() - started > 3000) break;
-      await new Promise((r) => setTimeout(r, 400));
+      // EPA's ordspub load balancer intermittently resets connections (ECONNRESET)
+      // around ~3.1s. Retry up to MAX_PPLS_ATTEMPTS within RETRY_BUDGET_MS unless
+      // the request already hit the per-attempt timeout.
+      const isTimeout = error && (error.name === 'TimeoutError' || error.name === 'AbortError');
+      if (isTimeout || attempt + 1 >= MAX_PPLS_ATTEMPTS || Date.now() - started > RETRY_BUDGET_MS) break;
+      await new Promise((r) => setTimeout(r, 250 + attempt * 200));
     }
   }
   throw lastError || new Error('EPA lookup failed');

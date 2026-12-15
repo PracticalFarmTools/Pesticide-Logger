@@ -3,6 +3,7 @@
     { "source": "/", "destination": "/start.html", "permanent": false }
   ],
   "functions": {
+    "api/epa.js": { "maxDuration": 25 },
     "api/label.js": { "maxDuration": 30, "includeFiles": "api/_vendor/pdfjs/**" }
   },
   "headers": [

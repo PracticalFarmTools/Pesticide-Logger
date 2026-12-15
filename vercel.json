@@ -3,7 +3,7 @@
     { "source": "/", "destination": "/start.html", "permanent": false }
   ],
   "functions": {
-    "api/epa.js": { "maxDuration": 25 },
+    "api/epa.js": { "maxDuration": 25, "includeFiles": "api/_data/ppis-index.json.gz" },
     "api/label.js": { "maxDuration": 30, "includeFiles": "api/_vendor/pdfjs/**" }
   },
   "headers": [

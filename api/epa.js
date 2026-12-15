@@ -9,8 +9,13 @@
 
 const { rankEpaResults, fallbackQueries, normalizeRegQuery, regBase } = require('../epa-rank.js');
 const { makeLimiter, clientIp, cleanText, fetchPpls } = require('./_lib.js');
+const ppis = require('./_ppis.js');
 
 const isRateLimited = makeLimiter(30);
+// When the bundled PPIS index is present, give live EPA PPLS a fast 3.5s shot
+// so healthy days get twice-daily freshness + direct PDF links, while flaky
+// EPA resets fall back to PPIS in <4s instead of stalling to a 502.
+const LIVE_FAST_OPTS = { maxAttempts: 1, timeoutMs: 3500, retryBudgetMs: 3500 };
 
 // `wantReg` is the basic registration the grower typed (from the jug). When
 // EPA answers with a successor registration, say so and keep the label and
@@ -96,9 +101,11 @@ module.exports = async function handler(req, res) {
   }
 
   const base = reg ? regBase(reg) : '';
+  const hasPpis = !!ppis.loadIndex();
+  const pplsOpts = hasPpis ? LIVE_FAST_OPTS : undefined;
 
   async function collectUnique(pplsPath, wantReg) {
-    const upstream = await fetchPpls(pplsPath);
+    const upstream = await fetchPpls(pplsPath, pplsOpts);
     const seen = new Set();
     const unique = [];
     for (const item of upstream.items) {
@@ -108,6 +115,22 @@ module.exports = async function handler(req, res) {
       if (unique.length >= 200) break;
     }
     return { status: upstream.status, unique };
+  }
+
+  function respondFromPpis() {
+    const out = reg ? ppis.lookupReg(reg) : ppis.searchName(query);
+    if (!out) return null;
+    res.setHeader('Cache-Control', out.results.length
+      ? 's-maxage=3600, stale-while-revalidate=21600'
+      : 's-maxage=300, stale-while-revalidate=3600');
+    return res.status(200).json({
+      results: out.results,
+      query: reg ? { reg } : { q: query },
+      source: 'U.S. EPA Pesticide Product Information System (PPIS)',
+      fallback: true,
+      indexDate: out.date || null,
+      checkedAt: new Date().toISOString()
+    });
   }
 
   try {
@@ -153,6 +176,8 @@ module.exports = async function handler(req, res) {
       checkedAt: new Date().toISOString()
     });
   } catch (error) {
+    const fb = respondFromPpis();
+    if (fb) return fb;
     return res.status(502).json({
       error: 'EPA lookup is temporarily unavailable. You can still enter the product manually.'
     });

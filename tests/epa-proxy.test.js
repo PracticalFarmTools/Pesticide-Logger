@@ -200,7 +200,8 @@ async function run() {
     assert.ok(/524-549/.test(res.body.error));
   });
 
-  await check('recovers from repeated upstream ECONNRESET resets within retry budget', async () => {
+  await check('fetchPpls recovers from repeated upstream ECONNRESET resets within retry budget', async () => {
+    const { fetchPpls } = require(path.join(__dirname, '..', 'api', '_lib.js'));
     const orig = global.fetch;
     let attempts = 0;
     global.fetch = async () => {
@@ -214,16 +215,56 @@ async function run() {
         ok: true,
         status: 200,
         json: async () => ({
-          items: [{ eparegno: '62719-621', productname: 'ENTRUST SC', product_status: 'Active', companyinfo: [{ name: 'CORTEVA' }] }]
+          items: [{ eparegno: '62719-621', productname: 'ENTRUST SC' }]
         })
       };
     };
     try {
-      const res = mockRes();
+      const out = await fetchPpls('/ppls/62719-621');
+      assert.strictEqual(attempts, 3);
+      assert.strictEqual(out.items[0].eparegno, '62719-621');
+    } finally {
+      global.fetch = orig;
+    }
+  });
+
+  await check('falls back cleanly to bundled EPA PPIS index when live EPA resets', async () => {
+    const orig = global.fetch;
+    global.fetch = async () => {
+      const e = new Error('fetch failed');
+      e.cause = { code: 'ECONNRESET' };
+      throw e;
+    };
+    try {
+      // 1. Direct EPA reg lookup
+      let res = mockRes();
       await handler(mockReq({ reg: '62719-621' }), res);
       assert.strictEqual(res.statusCode, 200);
-      assert.strictEqual(attempts, 3);
+      assert.strictEqual(res.body.fallback, true);
       assert.strictEqual(res.body.results[0].epaRegNo, '62719-621');
+      assert.ok(res.body.results[0].activeIngredients.some((a) => /Spinosad/i.test(a.name)));
+
+      // 2. Transferred EPA reg lookup (524-549 -> 105211-60)
+      res = mockRes();
+      await handler(mockReq({ reg: '524-549' }), res);
+      assert.strictEqual(res.statusCode, 200);
+      assert.strictEqual(res.body.fallback, true);
+      assert.strictEqual(res.body.results[0].matchedBy, 'transfer');
+      assert.strictEqual(res.body.results[0].requestedRegNo, '524-549');
+      assert.strictEqual(res.body.results[0].epaRegNo, '105211-60');
+
+      // 3. Distributor number fallback
+      res = mockRes();
+      await handler(mockReq({ reg: '62719-621-999' }), res);
+      assert.strictEqual(res.statusCode, 200);
+      assert.strictEqual(res.body.results[0].distributorRegNo, '62719-621-999');
+
+      // 4. Product name search
+      res = mockRes();
+      await handler(mockReq({ q: 'pyganic 5.0' }), res);
+      assert.strictEqual(res.statusCode, 200);
+      assert.strictEqual(res.body.fallback, true);
+      assert.strictEqual(res.body.results[0].epaRegNo, '1021-1750');
     } finally {
       global.fetch = orig;
     }

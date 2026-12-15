@@ -261,7 +261,8 @@ farm-file.js               Crew, gather/merge receipt, signed inspector HTML, RE
 license.js                 Offline license verification (WebCrypto)
 state_pesticide_laws.js    Generated 50-state runtime matrix (do not edit by hand)
 laws/                      One JSON file per state — edit here for legal changes
-api/epa.js                 Stateless Vercel proxy to official EPA PPLS
+api/epa.js                 Stateless Vercel proxy to official EPA PPLS (live-first with weekly bundled EPA PPIS fallback)
+api/_ppis.js               Fast local reader for the weekly bundled EPA PPIS index (`api/_data/ppis-index.json.gz`)
 api/label.js               Reads REI/PHI sentences from EPA label PDFs (never numbers to store)
 api/_lib.js                Shared EPA fetch, rate limit, and text helpers for api/
 api/_vendor/pdfjs/         pdf.js 5.4 (Apache-2.0), server only — never precached

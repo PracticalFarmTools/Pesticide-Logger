@@ -40,14 +40,17 @@ function cleanText(s) {
   return String(s || '').replace(/\s+/g, ' ').trim();
 }
 
-async function fetchPpls(pplsPath) {
+async function fetchPpls(pplsPath, opts) {
+  const maxAttempts = (opts && opts.maxAttempts) || MAX_PPLS_ATTEMPTS;
+  const timeoutMs = (opts && opts.timeoutMs) || UPSTREAM_TIMEOUT_MS;
+  const retryBudgetMs = (opts && opts.retryBudgetMs) || RETRY_BUDGET_MS;
   const started = Date.now();
   let lastError = null;
-  for (let attempt = 0; attempt < MAX_PPLS_ATTEMPTS; attempt++) {
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
     try {
       const upstream = await fetch(EPA_BASE + pplsPath, {
         headers: { Accept: 'application/json', 'User-Agent': USER_AGENT },
-        signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)
+        signal: AbortSignal.timeout(timeoutMs)
       });
       if (upstream.status === 404) return { status: 404, items: [] };
       if (!upstream.ok) throw new Error(`EPA returned ${upstream.status}`);
@@ -56,10 +59,10 @@ async function fetchPpls(pplsPath) {
     } catch (error) {
       lastError = error;
       // EPA's ordspub load balancer intermittently resets connections (ECONNRESET)
-      // around ~3.1s. Retry up to MAX_PPLS_ATTEMPTS within RETRY_BUDGET_MS unless
+      // around ~3.1s. Retry up to maxAttempts within retryBudgetMs unless
       // the request already hit the per-attempt timeout.
       const isTimeout = error && (error.name === 'TimeoutError' || error.name === 'AbortError');
-      if (isTimeout || attempt + 1 >= MAX_PPLS_ATTEMPTS || Date.now() - started > RETRY_BUDGET_MS) break;
+      if (isTimeout || attempt + 1 >= maxAttempts || Date.now() - started > retryBudgetMs) break;
       await new Promise((r) => setTimeout(r, 250 + attempt * 200));
     }
   }

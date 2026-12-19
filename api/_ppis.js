@@ -29,7 +29,8 @@ function loadIndex(customPath) {
     byReg.set(row[0], row);
     const alts = Array.isArray(row[8]) ? row[8] : [];
     const hay = (row[1] + (alts.length ? ' ' + alts.join(' ') : '')).toLowerCase();
-    searchable.push({ row, hay });
+    const aiHay = (row[6] || []).map(([ci]) => (ci >= 0 ? data.chemicals[ci] || '' : '')).join(' ').toLowerCase();
+    searchable.push({ row, hay, aiHay });
   }
   const built = { data, byReg, searchable };
   if (!customPath) cached = built;
@@ -113,6 +114,7 @@ function searchName(query, customIndex) {
   if (q.length < 2) return { results: [], date: idx.data.date };
   const tokens = q.split(/\s+/).filter(Boolean);
   const matched = [];
+  const seen = new Set();
   for (let i = 0; i < idx.searchable.length; i++) {
     const entry = idx.searchable[i];
     let ok = true;
@@ -120,8 +122,27 @@ function searchName(query, customIndex) {
       if (!entry.hay.includes(tokens[t])) { ok = false; break; }
     }
     if (ok) {
+      seen.add(entry.row[0]);
       matched.push(hydrate(entry.row, idx.data, ''));
       if (matched.length >= 250) break;
+    }
+  }
+  // Also include active-ingredient matches (e.g. "spinosad" -> Entrust SC) so
+  // growers searching by chemical name find farm-ready end-use jugs, not just
+  // technical barrels whose brand name happens to contain the chemical.
+  if (matched.length < 250 && q.length >= 3) {
+    for (let i = 0; i < idx.searchable.length; i++) {
+      const entry = idx.searchable[i];
+      if (seen.has(entry.row[0]) || !entry.aiHay) continue;
+      let ok = true;
+      for (let t = 0; t < tokens.length; t++) {
+        if (!entry.aiHay.includes(tokens[t])) { ok = false; break; }
+      }
+      if (ok) {
+        seen.add(entry.row[0]);
+        matched.push(hydrate(entry.row, idx.data, ''));
+        if (matched.length >= 250) break;
+      }
     }
   }
   // If multi-token query matched nothing, fall back to the first meaningful token

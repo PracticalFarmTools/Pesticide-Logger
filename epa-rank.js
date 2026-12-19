@@ -62,27 +62,50 @@
     return !!normalizeRegQuery(query);
   }
 
+  const TECH_RE = /\b(?:TECHNICAL|TECH|MUP|MANUFACTURING\s+USE|FOR\s+FORMULATING|FORMULATING\s+USE)\b/i;
+
+  function scoreNameMatch(qTokens, qFold, candidateName) {
+    const nameTokens = tokens(candidateName);
+    const nameFold = fold(candidateName);
+    if (!nameFold) return 0;
+    let s = 0;
+    if (nameFold === qFold) s += 500;
+    const allWhole = qTokens.every((t) => nameTokens.includes(t));
+    if (allWhole) s += 180;
+    else {
+      const wholeCount = qTokens.filter((t) => nameTokens.includes(t)).length;
+      s += wholeCount * 50;
+      // Substring-only (CEASE inside CEASEFIRE): keep visible, never lead.
+      if (qFold.length >= 2 && nameFold.includes(qFold)) s += 8;
+    }
+    if (qTokens[0] && nameTokens[0] === qTokens[0]) s += 120;
+    TYPE_WORDS.forEach((tw) => {
+      if (qTokens.includes(tw) && nameTokens.includes(tw)) s += 45;
+    });
+    return s;
+  }
+
   function scoreEpaResult(query, result) {
     const qTokens = tokens(query);
     if (!qTokens.length) return 0;
     const name = result && result.name ? String(result.name) : '';
-    const nameTokens = tokens(name);
-    const nameFold = fold(name);
     const qFold = fold(query);
-    let score = 0;
+    let score = scoreNameMatch(qTokens, qFold, name);
 
-    if (nameFold === qFold) score += 500;
-
-    const allWhole = qTokens.every((t) => nameTokens.includes(t));
-    if (allWhole) score += 180;
-    else {
-      const wholeCount = qTokens.filter((t) => nameTokens.includes(t)).length;
-      score += wholeCount * 50;
-      // Substring-only (CEASE inside CEASEFIRE): keep visible, never lead.
-      if (qFold.length >= 2 && nameFold.includes(qFold)) score += 8;
+    // Score alternate brand names (slightly below an identical primary name so
+    // exact primary labels still edge out alt aliases, while jugs like Quadris
+    // or Bravo Weather Stik rank right at the top).
+    const alts = Array.isArray(result && result.altBrandNames) ? result.altBrandNames : [];
+    for (let i = 0; i < alts.length; i++) {
+      const altScore = scoreNameMatch(qTokens, qFold, alts[i]);
+      if (altScore > 0 && altScore - 20 > score) score = altScore - 20;
     }
 
-    if (qTokens[0] && nameTokens[0] === qTokens[0]) score += 120;
+    // Active-ingredient match boost when the grower searches by chemical name.
+    if (score === 0 && Array.isArray(result && result.activeIngredients)) {
+      const aiFold = fold(result.activeIngredients.map((a) => a && a.name).join(' '));
+      if (aiFold && qTokens.every((t) => aiFold.includes(t))) score += 60;
+    }
 
     // PPLS uses Inactive for old labels far more often than Cancelled.
     // A live "Roundup" / "Star" payload leads with Inactive exact names unless
@@ -91,9 +114,15 @@
     if (active) score += 50;
     else score -= 500;
 
-    TYPE_WORDS.forEach((tw) => {
-      if (qTokens.includes(tw) && nameTokens.includes(tw)) score += 45;
-    });
+    // Prefer federal Section 3 registrations (digits-digits) over state-only
+    // Section 24(c) SLN numbers (e.g. CA110004) so a grower outside that state
+    // sees the federal jug first.
+    const regNo = String((result && result.epaRegNo) || '').trim();
+    if (regNo && !/^\d+-\d+/.test(regNo)) score -= 160;
+
+    // Demote factory-only technical / manufacturing-use products unless asked.
+    const askedTech = /\b(?:TECHNICAL|TECH|MUP)\b/i.test(query);
+    if (!askedTech && TECH_RE.test(name)) score -= 260;
 
     return score;
   }

@@ -257,6 +257,31 @@ check('OMRI link goes to OMRI search with the brand, not the type word', () => {
   assert.strictEqual(omriSearchUrl(''), 'https://www.omri.org/omri-search');
 });
 
+check('federal Section 3 registrations beat state Section 24(c) SLNs', () => {
+  const ranked = rankEpaResults('entrust', [
+    { name: 'ENTRUST', epaRegNo: 'CA110004', status: 'Active', cancelled: false },
+    { name: 'Entrust®', epaRegNo: '62719-282', status: 'Active', cancelled: false },
+    { name: 'Entrust® SC', epaRegNo: '62719-621', status: 'Active', cancelled: false }
+  ]);
+  assert.strictEqual(ranked[0].epaRegNo, '62719-282');
+});
+
+check('end-use jugs beat TECHNICAL / MUP factory products unless asked', () => {
+  const ranked = rankEpaResults('spinosad', [
+    { name: 'SPINOSAD TECHNICAL', epaRegNo: '35935-135', status: 'Active', cancelled: false, activeIngredients: [{ name: 'Spinosad', percent: 94 }] },
+    { name: 'Entrust® SC', epaRegNo: '62719-621', status: 'Active', cancelled: false, activeIngredients: [{ name: 'Spinosad', percent: 22.5 }] }
+  ]);
+  assert.strictEqual(ranked[0].epaRegNo, '62719-621');
+});
+
+check('alternate brand names rank accurately when primary name is an internal code', () => {
+  const ranked = rankEpaResults('Quadris', [
+    { name: 'QUADRIS OPTI', epaRegNo: '100-1171', status: 'Active', cancelled: false, altBrandNames: [] },
+    { name: 'ABOUND FLOWABLE FUNGICIDE', epaRegNo: '100-1098', status: 'Active', cancelled: false, altBrandNames: ['QUADRIS'] }
+  ]);
+  assert.strictEqual(ranked[0].epaRegNo, '100-1098');
+});
+
 if (failed) {
   console.error(`\n${failed} epa-rank check(s) failed.`);
   process.exit(1);

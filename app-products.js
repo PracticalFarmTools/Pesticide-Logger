@@ -142,6 +142,12 @@ function renderEpaResults(results, opts) {
     const inLib = data.products.some(p => p.epaRegNo === jugReg || p.epaRegNo === result.epaRegNo);
     const notice = EpaRank.jugNotice(result);
     const alts = (result.altBrandNames || []).filter(n => EpaRank.fold(n) !== EpaRank.fold(result.name));
+    const altBtn = (n, k) => `<button type="button" class="text-btn" data-epa-import="${index}" data-epa-alt="${k}">${esc(n)}</button>`;
+    const altsTop = alts.slice(0, 3).map((n, k) => altBtn(n, k)).join(', ');
+    const altsMore = alts.length > 3
+      ? `<details class="epa-alts-more"><summary>+${alts.length - 3} more</summary>${alts.slice(3).map((n, k) => altBtn(n, k + 3)).join(', ')}</details>`
+      : '';
+    const sourceTag = result.source && /PPIS/i.test(result.source) ? ` · ${esc(result.source)}` : '';
     return `<article class="epa-result ${active ? '' : 'epa-result-alert'}">
         <div class="epa-result-main">
           <div>
@@ -153,13 +159,12 @@ function renderEpaResults(results, opts) {
           <div class="epa-result-meta">
             EPA ${esc(jugReg)} · ${esc(EpaRank.jugCompany(result) || 'Registrant not listed')}
           </div>
-          ${alts.length ? `<div class="epa-result-meta epa-result-alts">${esc(tr('Also sold as'))}: ${alts.map((n, k) =>
-          `<button type="button" class="text-btn" data-epa-import="${index}" data-epa-alt="${k}">${esc(n)}</button>`).join(', ')}</div>` : ''}
+          ${alts.length ? `<div class="epa-result-meta epa-result-alts">${esc(tr('Also sold as'))}: ${altsTop}${altsMore}</div>` : ''}
           <div class="epa-result-meta">${esc(EpaRank.epaAiText(result) || 'Active ingredients: see label')}</div>
           <div class="epa-result-meta epa-omri">${omriLine(result, jugReg)}</div>
           <div class="epa-result-meta">
             Signal word: ${esc(result.signalWord || 'not listed')}
-            ${result.labelAcceptedDate ? ` · Label accepted ${esc(result.labelAcceptedDate)}` : ''}
+            ${result.labelAcceptedDate ? ` · Label accepted ${esc(result.labelAcceptedDate)}` : ''}${sourceTag}
           </div>
         </div>
         <div class="epa-result-actions">

@@ -947,7 +947,11 @@ input:hover, select:hover, textarea:hover { border-color: var(--border-color-hov
   background: var(--warn-bg); border-left: 3px solid var(--warn); border-radius: 6px;
   font-size: 0.8rem; margin: 0.35rem 0; padding: 0.35rem 0.55rem;
 }
-.epa-result-alts .text-btn { font-size: inherit; padding: 0; text-decoration: underline; }
+.epa-result-alts .text-btn { display: inline; font-size: inherit; padding: 0; text-align: left; text-decoration: underline; }
+.epa-alts-more { display: inline; margin-left: 0.35rem; }
+.epa-alts-more > summary { display: inline; cursor: pointer; color: var(--primary-green); font-weight: 600; list-style: none; }
+.epa-alts-more[open] { display: block; margin-left: 0; margin-top: 0.15rem; }
+.epa-alts-more[open] > summary { display: inline-block; margin-right: 0.35rem; }
 .qp-epa-row { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
 .qp-epa-row .card-hint { flex: 1 1 14rem; margin: 0; }
 .label-find-row { margin: 0.2rem 0 0.6rem; }

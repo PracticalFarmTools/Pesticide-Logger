@@ -93,7 +93,10 @@ function fmtTransferDate(ymd) {
 }
 
 function cleanText(s) {
-  return String(s || '').replace(/\s+/g, ' ').trim();
+  return String(s || '')
+    .replace(/[\x00-\x1F\x7F-\x9F]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 const SIGNAL_MAP = { '1': 'Danger', '2': 'Warning', '3': 'Caution', '0': '' };
@@ -230,7 +233,9 @@ function compilePpis(texts, ppisDate) {
     const chemName = chemByCode.get(pc);
     if (!chemName) continue;
     const rawPct = parseInt(line.slice(17, 24), 10);
-    const pct = Number.isFinite(rawPct) ? Math.round((rawPct / 10000) * 10000) / 10000 : null;
+    const pct = Number.isFinite(rawPct) && rawPct > 0
+      ? Math.round((rawPct / 10000) * 10000) / 10000
+      : null;
     p.ingredients.push([chemName, pct]);
   }
 

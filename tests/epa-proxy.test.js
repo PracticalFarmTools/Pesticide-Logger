@@ -265,6 +265,14 @@ async function run() {
       assert.strictEqual(res.statusCode, 200);
       assert.strictEqual(res.body.fallback, true);
       assert.strictEqual(res.body.results[0].epaRegNo, '1021-1750');
+
+      // 5. Active-ingredient search finds end-use farm jugs (not just Technical)
+      res = mockRes();
+      await handler(mockReq({ q: 'chlorantraniliprole' }), res);
+      assert.strictEqual(res.statusCode, 200);
+      assert.ok(res.body.results.length > 0, 'chlorantraniliprole returned end-use hits');
+      assert.ok(!/\bTECHNICAL\b/i.test(res.body.results[0].name),
+        'top active-ingredient result is not a technical barrel: ' + res.body.results[0].name);
     } finally {
       global.fetch = orig;
     }

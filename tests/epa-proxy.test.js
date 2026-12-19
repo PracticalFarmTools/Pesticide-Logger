@@ -82,7 +82,7 @@ async function run() {
     });
     try {
       const res = mockRes();
-      await handler(mockReq({ q: 'Cease' }), res);
+      await handler(mockReq({ q: 'Cease', live: '1' }), res);
       assert.strictEqual(res.statusCode, 200);
       assert.strictEqual(res.body.results[0].epaRegNo, '70051-19');
       assert.strictEqual(res.body.results[0].name, 'CEASE BIOFUNGICIDE');
@@ -115,7 +115,7 @@ async function run() {
     };
     try {
       const res = mockRes();
-      await handler(mockReq({ q: 'pyganic 5.0' }), res);
+      await handler(mockReq({ q: 'pyganic 5.0', live: '1' }), res);
       assert.strictEqual(res.statusCode, 200);
       assert.ok(seen.length >= 2, 'retried after empty consecutive hit');
       assert.strictEqual(res.body.results[0].epaRegNo, '1021-1750');
@@ -259,12 +259,17 @@ async function run() {
       assert.strictEqual(res.statusCode, 200);
       assert.strictEqual(res.body.results[0].distributorRegNo, '62719-621-999');
 
-      // 4. Product name search
+      // 4. Product name search uses PPIS directly (fast, zero upstream calls, finds alt brands like Bravo Weather Stik)
       res = mockRes();
       await handler(mockReq({ q: 'pyganic 5.0' }), res);
       assert.strictEqual(res.statusCode, 200);
-      assert.strictEqual(res.body.fallback, true);
       assert.strictEqual(res.body.results[0].epaRegNo, '1021-1750');
+
+      res = mockRes();
+      await handler(mockReq({ q: 'bravo weather stik' }), res);
+      assert.strictEqual(res.statusCode, 200);
+      assert.strictEqual(res.body.results[0].status, 'Active');
+      assert.strictEqual(res.body.results[0].epaRegNo, '66222-276');
 
       // 5. Active-ingredient search finds end-use farm jugs (not just Technical)
       res = mockRes();

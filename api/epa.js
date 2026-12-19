@@ -101,7 +101,8 @@ module.exports = async function handler(req, res) {
   }
 
   const base = reg ? regBase(reg) : '';
-  const hasPpis = !!ppis.loadIndex();
+  const forceLive = String(req.query.live || '') === '1';
+  const hasPpis = !forceLive && !!ppis.loadIndex();
   const pplsOpts = hasPpis ? LIVE_FAST_OPTS : undefined;
 
   async function collectUnique(pplsPath, wantReg) {
@@ -117,8 +118,7 @@ module.exports = async function handler(req, res) {
     return { status: upstream.status, unique };
   }
 
-  function respondFromPpis() {
-    const out = reg ? ppis.lookupReg(reg) : ppis.searchName(query);
+  function respondFromPpis(out, isFallback) {
     if (!out) return null;
     res.setHeader('Cache-Control', out.results.length
       ? 's-maxage=3600, stale-while-revalidate=21600'
@@ -127,10 +127,22 @@ module.exports = async function handler(req, res) {
       results: out.results,
       query: reg ? { reg } : { q: query },
       source: 'U.S. EPA Pesticide Product Information System (PPIS)',
-      fallback: true,
+      fallback: !!isFallback,
       indexDate: out.date || null,
       checkedAt: new Date().toISOString()
     });
+  }
+
+  // Name searches (?q=) use the weekly bundled EPA PPIS index first:
+  // sub-200ms, searches primary names + alternate brand names + active
+  // ingredients, and avoids live PPLS returning old inactive SLNs for alt
+  // brands (e.g. "Bravo Weather Stik"). If PPIS has 0 hits (brand-new product
+  // registered since the last weekly refresh), fall through to live EPA PPLS.
+  if (!reg && hasPpis) {
+    const ppisOut = ppis.searchName(query);
+    if (ppisOut && ppisOut.results.length) {
+      return respondFromPpis(ppisOut, false);
+    }
   }
 
   try {
@@ -176,7 +188,8 @@ module.exports = async function handler(req, res) {
       checkedAt: new Date().toISOString()
     });
   } catch (error) {
-    const fb = respondFromPpis();
+    const out = !forceLive ? (reg ? ppis.lookupReg(reg) : ppis.searchName(query)) : null;
+    const fb = respondFromPpis(out, true);
     if (fb) return fb;
     return res.status(502).json({
       error: 'EPA lookup is temporarily unavailable. You can still enter the product manually.'

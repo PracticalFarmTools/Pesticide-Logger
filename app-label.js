@@ -55,7 +55,7 @@ function labelDate(text) {
     : (text || '—');
 }
 
-function labelSentenceHtml(s, newestFile) {
+function labelSentenceHtml(s, newestFile, marker) {
   const href = labelPdfUrl(LABEL_PDF_BASE + s.file, s.page);
   const older = newestFile && s.file !== newestFile && s.date
     ? ` <span class="label-finder-older">${esc(tr('from the {date} label').replace('{date}', labelDate(s.date)))}</span>`
@@ -63,7 +63,8 @@ function labelSentenceHtml(s, newestFile) {
   const page = href
     ? ` <a href="${esc(href)}" target="_blank" rel="noopener">${esc(tr('p. {n}').replace('{n}', s.page))} ↗</a>`
     : '';
-  return `<li><span class="label-finder-text">${LabelText.markAmounts(s.text, esc)}</span>${page}${older}</li>`;
+  const highlight = marker || LabelText.markAmounts;
+  return `<li><span class="label-finder-text">${highlight(s.text, esc)}</span>${page}${older}</li>`;
 }
 
 function renderLabelPhi(host, body, crop, showAll) {
@@ -113,6 +114,12 @@ function renderLabelFinder(host, body, crop) {
       <button type="button" class="text-btn label-finder-more" hidden></button>`);
   } else {
     parts.push(`<p class="label-finder-warn">${esc(tr('No PHI sentence found. Non-food uses often have none. Check the label.'))}</p>`);
+  }
+  parts.push(`<h4>${esc(tr('Resistance group (from the label)'))}</h4>`);
+  if ((body.groups || []).length) {
+    parts.push(`<ul class="label-finder-list label-finder-groups">${body.groups.map((s) => labelSentenceHtml(s, first && first.file, LabelText.markGroups)).join('')}</ul>`);
+  } else {
+    parts.push(`<p class="card-hint">${esc(tr('No resistance group box found in this label file. Older labels may not list one — check the jug.'))}</p>`);
   }
   const links = [];
   const newestHref = newest ? labelPdfUrl(newest.url) : '';

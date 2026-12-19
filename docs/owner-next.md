@@ -1,6 +1,6 @@
 # Owner next — what only you can do
 
-**App is v2.9.60.** Product grade (2026-09-26 against v2.9.50; v2.9.51–52 fix its findings; URL/payment out
+**App is v2.9.61.** Product grade (2026-09-26 against v2.9.50; v2.9.51–52 fix its findings; URL/payment out
 of scope): `docs/seller-grade-report.md` — **A−**. License is now **Proprietary / All Rights Reserved** (`LICENSE`, `TERMS.md` §6). Listing paste:
 `docs/suite-listing.md`. Merchant: **Lemon Squeezy** (`docs/lemonsqueezy.md`).
 This file is the **order**. Do not skip. Do not attach

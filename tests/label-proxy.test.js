@@ -49,7 +49,7 @@ function makePdf(pages) {
 }
 
 const FULL = makePdf([
-  ['AGRICULTURAL USE REQUIREMENTS', 'Do not enter or allow worker entry into treated areas during the', 'restricted entry interval (REI) of 12 hours.'],
+  ['SPINOSAD GROUP 5 INSECTICIDE', 'AGRICULTURAL USE REQUIREMENTS', 'Do not enter or allow worker entry into treated areas during the', 'restricted entry interval (REI) of 12 hours.'],
   ['Tuberous and Corm Vegetables', 'Preharvest Interval: Do not apply within 7 days of harvest.'],
   ['Leafy Vegetables', 'Preharvest Interval: Do not apply within 1 day of harvest.']
 ]);
@@ -115,6 +115,9 @@ async function run() {
     assert.deepStrictEqual(b.phi.map((p) => p.page), [2, 3]);
     assert.ok(/tuberous/.test(b.phi[0].near), 'PHI keeps the crop heading before it');
     assert.ok(b.newest.url.startsWith('https://www3.epa.gov/pesticides/chem_search/ppls/'));
+    assert.strictEqual(b.groups.length, 1);
+    assert.strictEqual(b.groups[0].text, 'SPINOSAD GROUP 5 INSECTICIDE');
+    assert.strictEqual(b.groups[0].page, 1);
     assert.ok(!('reiHours' in b) && !('phiDays' in b), 'no numbers to store — the grower types them');
     assert.ok(seen.every((u) => u.startsWith('https://ordspub.epa.gov/') || u.startsWith('https://www3.epa.gov/pesticides/chem_search/ppls/')),
       'only EPA hosts are fetched: ' + seen.join(' '));

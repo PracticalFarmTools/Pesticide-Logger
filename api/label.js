@@ -145,12 +145,13 @@ module.exports = async function handler(req, res) {
     const item = items.find((it) => normalizeRegQuery(it.eparegno) === want) || items[0];
     if (!item) {
       res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=3600');
-      return res.status(200).json({ reg, files: [], rei: [], phi: [], notFound: true });
+      return res.status(200).json({ reg, files: [], rei: [], phi: [], groups: [], notFound: true });
     }
     const candidates = labelFiles(item, want);
     const files = [];
     const rei = [];
     const phi = [];
+    const groups = [];
     for (const c of candidates.slice(0, MAX_FILES)) {
       if (files.length && Date.now() - started > BUDGET_MS / 2) break;
       let entry;
@@ -160,10 +161,11 @@ module.exports = async function handler(req, res) {
         files.push({ ...c, url: LABEL_BASE + c.file, error: true });
         continue;
       }
-      files.push({ ...c, url: LABEL_BASE + c.file, pages: entry.pageCount, scanned: entry.scanned, rei: entry.rei.length, phi: entry.phi.length });
-      const tag = (list) => list.map((s) => ({ ...s, file: c.file, date: c.date }));
+      files.push({ ...c, url: LABEL_BASE + c.file, pages: entry.pageCount, scanned: entry.scanned, rei: entry.rei.length, phi: entry.phi.length, groups: (entry.groups || []).length });
+      const tag = (list) => (list || []).map((s) => ({ ...s, file: c.file, date: c.date }));
       if (!rei.length) rei.push(...tag(entry.rei));
       if (!phi.length) phi.push(...tag(entry.phi));
+      if (!groups.length) groups.push(...tag(entry.groups));
       if (rei.length && phi.length) break;
     }
     if (!files.some((f) => !f.error)) {
@@ -177,6 +179,7 @@ module.exports = async function handler(req, res) {
       newest: candidates[0] ? { ...candidates[0], url: LABEL_BASE + candidates[0].file } : null,
       rei,
       phi,
+      groups,
       source: 'U.S. EPA Pesticide Product Label System',
       checkedAt: new Date().toISOString()
     });

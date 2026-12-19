@@ -11,7 +11,17 @@
   const MAX_SENTENCE = 320;
   const MAX_REI = 12;
   const MAX_PHI = 60;
+  const MAX_GROUPS = 8;
   const NEAR_CHARS = 3000;
+
+  // Official EPA PRN 2017-1 resistance-management box on the front panel
+  // (e.g. "SPINOSAD GROUP 5 INSECTICIDE", "GROUP 7 11 FUNGICIDE", "GROUP M5 FUNGICIDE").
+  // Requiring the trailing pesticide class prevents matching "Crop Group 5".
+  const GROUP_CLASS = '(?:FUNGICIDE|INSECTICIDE|HERBICIDE|MITICIDE|ACARICIDE|NEMATICIDE|BACTERICIDE|MOLLUSCICIDE|RODENTICIDE)(?:\\s*\\/\\s*(?:FUNGICIDE|INSECTICIDE|HERBICIDE|MITICIDE|ACARICIDE|NEMATICIDE|BACTERICIDE))?';
+  const GROUP_CODE = '(?:(?:M|BM|NC|U|P|UN)[0-9]{0,2}[A-Z]?|\\d{1,2}[A-Z]?)';
+  const GROUP_CODES = `${GROUP_CODE}(?:(?:\\s*[,/&+]\\s*|\\s+and\\s+|\\s+)${GROUP_CODE}){0,3}`;
+  const GROUP_BOX = new RegExp(`(?:([A-Z0-9][A-Z0-9,()'\\s-]{1,36}?)\\s+)?GROUP\\s+(${GROUP_CODES})\\s+(${GROUP_CLASS})\\b`, 'g');
+  const GROUP_COMMITTEE = /\b(?:FRAC|IRAC|HRAC|WSSA)\s+(?:Mode\s+of\s+Action\s+)?(?:Classification[:\s]+)?Group(?:s)?\s+(?:(?:M|BM|NC|U|P|UN)[0-9]{0,2}[A-Z]?|\d{1,2}[A-Z]?)(?:\s*(?:[,/&+]|and)\s*(?:(?:M|BM|NC|U|P|UN)[0-9]{0,2}[A-Z]?|\d{1,2}[A-Z]?)){0,3}\b/i;
 
   const REI_TERM = /\b(?:restricted[- ]entry interval|re-?entry interval|REI)\b/i;
   const REI_AMOUNT = /\b\d+(?:\.\d+)?\s*(?:-\s*)?(?:hours?|hrs?\b|days?)\b/i;
@@ -71,9 +81,55 @@
 
   const key = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
+  function findGroups(pages) {
+    const groups = [];
+    const seen = new Set();
+    const push = (text, page) => {
+      const cleaned = String(text || '').replace(/\s+/g, ' ').trim();
+      if (!cleaned || groups.length >= MAX_GROUPS) return;
+      const k = key(cleaned);
+      if (!k || seen.has(k)) return;
+      seen.add(k);
+      groups.push({ text: cleaned, page });
+    };
+
+    // Pass 1: PRN 2017-1 front-panel GROUP boxes (works even when pdf.js splits
+    // GROUP / code / class across consecutive lines).
+    (pages || []).forEach((pageText, i) => {
+      const page = i + 1;
+      const flat = String(pageText || '').replace(/\u00ad/g, '').replace(/\s+/g, ' ');
+      GROUP_BOX.lastIndex = 0;
+      let m;
+      while ((m = GROUP_BOX.exec(flat))) {
+        const prefix = (m[1] || '').trim();
+        // Keep a short ALL-CAPS active-ingredient prefix (e.g. "SPINOSAD", "S-METOLACHLOR",
+        // "PARAQUAT DICHLORIDE"), drop lowercase prose or unrelated headings before GROUP.
+        const keepPrefix = prefix && prefix.length <= 36 && /^[A-Z0-9][A-Z0-9,()'/\s-]+$/.test(prefix) && !/\b(?:CROP|EPA|REG|PAGE|LABEL|NET|CONTENTS|KEEP|OUT|REACH|CHILDREN|CAUTION|WARNING|DANGER)\b/.test(prefix)
+          ? prefix + ' '
+          : '';
+        const boxLine = `${keepPrefix}GROUP ${m[2].replace(/\s+/g, ' ').trim()} ${m[3].replace(/\s+/g, ' ').trim()}`;
+        push(boxLine, page);
+      }
+    });
+
+    // Pass 2: Explicit FRAC / IRAC / HRAC / WSSA group sentences if no front-panel
+    // box was found (common on pre-2017 labels).
+    if (!groups.length) {
+      (pages || []).forEach((pageText, i) => {
+        const page = i + 1;
+        for (const s of sentences(pageText)) {
+          if (GROUP_COMMITTEE.test(s)) {
+            push(trimAround(s, GROUP_COMMITTEE), page);
+          }
+        }
+      });
+    }
+    return groups;
+  }
+
   // pages: array of page strings (page 1 first). Returns the label's own
-  // REI and PHI sentences; `near` is the text leading up to a PHI sentence
-  // so the app can narrow PHI to the grower's crop.
+  // REI, PHI, and resistance-group sentences; `near` is the text leading up
+  // to a PHI sentence so the app can narrow PHI to the grower's crop.
   function findIntervals(pages) {
     const rei = [];
     const phi = [];
@@ -110,7 +166,8 @@
         if (trail.length > NEAR_CHARS * 2) trail = trail.slice(-NEAR_CHARS);
       }
     });
-    return { rei, phi };
+    const groups = findGroups(pages);
+    return { rei, phi, groups };
   }
 
   function stem(w) {
@@ -162,9 +219,21 @@
     return out + esc(text.slice(last));
   }
 
+  function markGroups(text, esc) {
+    const re = new RegExp(`\\bGROUP\\s+${GROUP_CODES}\\s+${GROUP_CLASS}\\b|\\b(?:FRAC|IRAC|HRAC|WSSA)\\s+(?:Mode\\s+of\\s+Action\\s+)?(?:Classification[:\\s]+)?Group(?:s)?\\s+${GROUP_CODES}\\b`, 'gi');
+    let out = '';
+    let last = 0;
+    let m;
+    while ((m = re.exec(text))) {
+      out += esc(text.slice(last, m.index)) + '<mark>' + esc(m[0]) + '</mark>';
+      last = m.index + m[0].length;
+    }
+    return out + esc(text.slice(last));
+  }
+
   const LABEL_FILE = /^\d{6}-\d{5}-\d{8}\.pdf$/i;
 
-  const api = { findIntervals, filterByCrop, cropWords, markAmounts, sentences, LABEL_FILE };
+  const api = { findIntervals, findGroups, filterByCrop, cropWords, markAmounts, markGroups, sentences, LABEL_FILE };
 
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;

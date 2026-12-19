@@ -640,7 +640,7 @@
     ["Tank mix", "Mezcla de tanque", "Mélange en cuve", "Mistura de tanque"],
     ["Couldn’t read an EPA registration number — type it from the label and Search EPA", "No se pudo leer un n.º de registro EPA — escríbalo de la etiqueta y pulse Buscar EPA", "Impossible de lire un n° d’enregistrement EPA — saisissez-le depuis l’étiquette et appuyez sur Rechercher EPA", "Não foi possível ler um nº de registro EPA — digite-o do rótulo e toque em Buscar na EPA"],
     ["Which device is this?", "¿Qué dispositivo es este?", "Quel appareil est-ce ?", "Que dispositivo é este?"],
-    ["Find REI & PHI in the label", "Buscar REI y PHI en la etiqueta", "Trouver le REI et le PHI sur l’étiquette", "Encontrar REI e PHI no rótulo"],
+    ["Find REI, PHI & group in the label", "Buscar REI, PHI y grupo en la etiqueta", "Trouver le REI, le PHI et le groupe sur l’étiquette", "Encontrar REI, PHI e grupo no rótulo"],
     ["Shows the label’s own REI and PHI sentences. You type the numbers.", "Muestra las frases de REI y PHI de la propia etiqueta. Usted escribe los números.", "Affiche les phrases REI et PHI de l’étiquette. Vous tapez les chiffres.", "Mostra as frases de REI e PHI do próprio rótulo. Você digita os números."],
     ["No signal — the label search needs a connection. Read REI and PHI on the jug label.", "Sin señal: la búsqueda en la etiqueta necesita conexión. Lea REI y PHI en la etiqueta del envase.", "Pas de réseau : la recherche dans l’étiquette a besoin d’une connexion. Lisez le REI et le PHI sur l’étiquette du bidon.", "Sem sinal: a busca no rótulo precisa de conexão. Leia REI e PHI no rótulo da embalagem."],
     ["The label search is unavailable right now. Read REI and PHI on the jug label.", "La búsqueda en la etiqueta no está disponible ahora. Lea REI y PHI en la etiqueta del envase.", "La recherche dans l’étiquette est indisponible pour le moment. Lisez le REI et le PHI sur l’étiquette du bidon.", "A busca no rótulo está indisponível agora. Leia REI e PHI no rótulo da embalagem."],
@@ -955,7 +955,9 @@
     ["Harvest date", "Fecha de cosecha", "Date de récolte", "Data da colheita"],
     ["Lot label (optional)", "Etiqueta de lote (opcional)", "Libellé du lot (facultatif)", "Etiqueta do lote (opcional)"],
     ["Bin, load, or buyer lot", "Cajón, carga o lote del comprador", "Palox, chargement ou lot acheteur", "Caixa, carga ou lote do comprador"],
-    ["If the screen dims, set Auto-Lock to Never.", "Si la pantalla se atenúa, ponga Bloqueo automático en Nunca.", "Si l’écran s’assombrit, réglez le verrouillage auto sur Jamais.", "Se a tela escurecer, defina o Bloqueio automático como Nunca."]
+    ["If the screen dims, set Auto-Lock to Never.", "Si la pantalla se atenúa, ponga Bloqueo automático en Nunca.", "Si l’écran s’assombrit, réglez le verrouillage auto sur Jamais.", "Se a tela escurecer, defina o Bloqueio automático como Nunca."],
+    ["Resistance group (from the label)", "Grupo de resistencia (de la etiqueta)", "Groupe de résistance (sur l’étiquette)", "Grupo de resistência (do rótulo)"],
+    ["No resistance group box found in this label file. Older labels may not list one — check the jug.", "No se encontró un recuadro de grupo de resistencia en esta etiqueta. Las etiquetas antiguas pueden no traerlo — revise el envase.", "Aucun encadré de groupe de résistance trouvé dans cette étiquette. Les anciennes étiquettes n’en portent pas toujours — vérifiez le bidon.", "Nenhum quadro de grupo de resistência encontrado neste rótulo. Rótulos antigos podem não informar — confira o galão."]
   ];
 
   function toDict(col) {

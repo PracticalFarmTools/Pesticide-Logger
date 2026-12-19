@@ -95,6 +95,33 @@ check('label file names are the EPA pattern only', () => {
   assert.ok(!LT.LABEL_FILE.test('https://evil.example/x.pdf'));
 });
 
+check('resistance groups: PRN 2017-1 boxes (single, premix, multi-line) and ignores Crop Group', () => {
+  const pages = [
+    'EPA Approval Letter\nProduct Name: Entrust SC',
+    'Crop Group 5 (Brassica Leafy Vegetables)\nCrop Group 12 Stone Fruit',
+    'SPINOSAD GROUP 5 INSECTICIDE\nKEEP OUT OF REACH OF CHILDREN\nGROUP\n7  11\nFUNGICIDE\nGROUP M5 FUNGICIDE'
+  ];
+  const g = LT.findIntervals(pages).groups;
+  assert.strictEqual(g.length, 3, JSON.stringify(g));
+  assert.strictEqual(g[0].text, 'SPINOSAD GROUP 5 INSECTICIDE');
+  assert.strictEqual(g[0].page, 3);
+  assert.strictEqual(g[1].text, 'GROUP 7 11 FUNGICIDE');
+  assert.strictEqual(g[2].text, 'GROUP M5 FUNGICIDE');
+  assert.ok(!g.some((x) => /Crop Group/i.test(x.text)));
+
+  // Fallback to committee sentence when no front-panel box exists
+  const legacy = LT.findIntervals(['Resistance Management\nAbound is a FRAC Group 11 fungicide. Rotate modes of action.']).groups;
+  assert.strictEqual(legacy.length, 1);
+  assert.ok(/FRAC Group 11/.test(legacy[0].text));
+
+  // Highlighting escapes HTML and wraps the group phrase
+  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  assert.strictEqual(
+    LT.markGroups('SPINOSAD GROUP 5 INSECTICIDE <tag>', esc),
+    'SPINOSAD <mark>GROUP 5 INSECTICIDE</mark> &lt;tag&gt;'
+  );
+});
+
 if (failed) {
   console.error(`\n${failed} label-text check(s) failed`);
   process.exit(1);

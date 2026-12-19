@@ -857,8 +857,13 @@ function updateLogNext() {
 function syncLogStickyHeight() {
   const next = $('#app-log-next');
   const nav = $('#log-section-nav');
-  if (!next || next.hidden || !next.offsetHeight) return;
-  const top = parseFloat(getComputedStyle(next).top) || (nav ? nav.offsetHeight : 0);
+  const navTop = nav ? (parseFloat(getComputedStyle(nav).top) || 0) : 0;
+  const navBottom = navTop + (nav ? nav.offsetHeight : 0);
+  if (!next || next.hidden || !next.offsetHeight || getComputedStyle(next).position !== 'sticky') {
+    if (navBottom > 0) document.documentElement.style.setProperty('--log-sticky-h', Math.ceil(navBottom) + 'px');
+    return;
+  }
+  const top = parseFloat(getComputedStyle(next).top) || navBottom;
   document.documentElement.style.setProperty('--log-sticky-h', Math.ceil(top + next.offsetHeight) + 'px');
 }
 

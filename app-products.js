@@ -560,7 +560,10 @@ function signalBadge(p) {
 }
 
 function epaStatusBadge(p) {
-  if (!p.epaCheckedAt) return '<span class="badge-pill badge-phi">EPA unverified</span>';
+  if (!p.epaCheckedAt) {
+    const cls = (p.epaRegNo || '').trim() ? 'badge-phi' : 'badge-muted';
+    return `<span class="badge-pill ${cls}">EPA unverified</span>`;
+  }
   const active = p.epaStatus === 'Active' && !p.epaCancelled;
   return `<span class="badge-pill ${active ? 'badge-signal-caution' : 'badge-rup'}">
       EPA ${esc(p.epaStatus || 'Unknown')}
@@ -619,7 +622,7 @@ function renderProducts() {
           <td data-label="${esc(tr('Type'))}">${esc(p.type)}</td>
           <td data-label="REI">${p.reiHours != null ? fmtNum(p.reiHours) + ' hr' : `<span class="prod-missing">—</span> ${addFromLabel(p, 'prod-rei')}`}</td>
           <td data-label="PHI">${p.phiDays != null ? fmtNum(p.phiDays) + ' d' : `<span class="prod-missing">—</span> ${addFromLabel(p, 'prod-phi')}`}</td>
-          <td data-label="${esc(tr('Label rate'))}">${p.rateAmount != null ? `${fmtNum(p.rateAmount)} ${esc(p.rateUnit)} ${RATE_PER_LABEL[p.ratePer] || ''}` : '—'}</td>
+          <td data-label="${esc(tr('Label rate'))}">${p.rateAmount != null ? `<span class="prod-rate-val">${fmtNum(p.rateAmount)} ${esc(p.rateUnit)} ${RATE_PER_LABEL[p.ratePer] || ''}</span>` : '—'}</td>
           <td class="row-actions">
             <button class="icon-btn" data-edit-product="${p.id}">Edit</button>
             <button class="icon-btn danger" data-del-product="${p.id}">Delete</button>

@@ -71,7 +71,7 @@ function showUpdateBanner() {
   el.hidden = false;
 }
 
-const APP_VERSION = 'v2.9.61';
+const APP_VERSION = 'v2.9.62';
 let updateStatusHideTimer = 0;
 
 function setUpdateStatus(msg, opts) {

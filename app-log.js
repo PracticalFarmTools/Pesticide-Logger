@@ -153,10 +153,13 @@ function initLogSectionNav() {
   // Missing chips above it) under the nav, so a 0 falls back to the CSS
   // default instead of being written.
   const wrap = $('.tab-nav-wrap');
+  const header = $('.app-header');
   const setNavOffset = () => {
     const h = wrap ? wrap.offsetHeight : 0;
     if (h > 0) document.documentElement.style.setProperty('--tab-nav-h', h + 'px');
     else document.documentElement.style.removeProperty('--tab-nav-h');
+    const hh = header ? header.offsetHeight : 0;
+    if (hh > 0) document.documentElement.style.setProperty('--header-h', hh + 'px');
   };
   const setLogNavH = () => {
     if (nav.offsetHeight > 0) document.documentElement.style.setProperty('--log-nav-h', nav.offsetHeight + 'px');
@@ -166,6 +169,7 @@ function initLogSectionNav() {
   setLogNavH();
   window.addEventListener('resize', setNavOffset);
   if (wrap && typeof ResizeObserver !== 'undefined') new ResizeObserver(setNavOffset).observe(wrap);
+  if (header && typeof ResizeObserver !== 'undefined') new ResizeObserver(setNavOffset).observe(header);
   if (typeof ResizeObserver !== 'undefined') {
     const ro = new ResizeObserver(setLogNavH);
     ro.observe(nav);

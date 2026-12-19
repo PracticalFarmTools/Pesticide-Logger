@@ -3,7 +3,7 @@
  * so the cab phone can only merge it — the backup import's other choice
  * replaces the whole device. Loaded before app.js; also runnable under Node.
  */
-(function (root) {
+(/** @param {any} root */ function (root) {
   'use strict';
 
   const KIND = 'pesticide-logger-work-order';

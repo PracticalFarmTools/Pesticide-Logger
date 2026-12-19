@@ -3,7 +3,9 @@
   "private": true,
   "description": "Browser smoke test for Pesticide Logger. Maintainer tooling only: not shipped, not precached, no npm at the app root.",
   "scripts": {
-    "smoke": "node smoke.js"
+    "smoke": "node smoke.js",
+    "features": "node features.js",
+    "test": "node run-all.js"
   },
   "devDependencies": {
     "playwright-core": "1.49.1"

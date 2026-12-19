@@ -5,7 +5,7 @@
  * wins so a fresh device cannot extend an expired trial. A license key on
  * either side is kept (local wins if both have one).
  */
-(function (root) {
+(/** @param {any} root */ function (root) {
   'use strict';
 
   function earliestTrialStart(a, b) {

@@ -112,6 +112,7 @@ function renderForecastFieldOptions() {
   const colliding = typeof FarmScale !== 'undefined'
     ? FarmScale.collidingNameSet(data.fields)
     : {};
+  /** @type {any[]} */
   const opts = [{ value: '', text: 'All fields', reserved: true }];
   data.fields.slice().sort((a, b) => a.name.localeCompare(b.name)).forEach((f) => {
     const pin = SprayWindow.fieldPin(f);

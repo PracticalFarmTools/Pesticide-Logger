@@ -4,7 +4,7 @@
  * Records stay US customary (acres, gal). This module does not invent
  * label rates, REI, or PHI — the grower (or the label they typed) owns those.
  */
-(function (root) {
+(/** @param {any} root */ function (root) {
   'use strict';
 
   const SQFT_PER_ACRE = 43560;

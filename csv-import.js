@@ -5,7 +5,7 @@
  * rates, and it never marks a record complete — the log's compliance engine
  * does that after the grower finishes the row.
  */
-(function (root) {
+(/** @param {any} root */ function (root) {
   'use strict';
 
   const FIELDS = [

@@ -7,7 +7,7 @@
  * beat names that only contain the query as a prefix of a longer token.
  * It never adds a row that was not in the input list.
  */
-(function (root) {
+(/** @param {any} root */ function (root) {
   'use strict';
 
   const EPA_REG_PATTERN = /^\d{1,6}-\d{1,6}(?:-\d{1,6})?$/;

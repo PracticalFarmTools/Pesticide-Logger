@@ -5,7 +5,7 @@
  * the shop device gathers. A signed inspector HTML is a snapshot — the
  * live log stays editable.
  */
-(function (root) {
+(/** @param {any} root */ function (root) {
   'use strict';
 
   const INSPECT_FORMAT_V1 = 'pesticide-logger-inspect-v1';

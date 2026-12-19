@@ -4,7 +4,7 @@
  *
  * Loaded before app.js; require()-able under Node for tests.
  */
-(function (root) {
+(/** @param {any} root */ function (root) {
   'use strict';
 
   const LIST_SEARCH_MIN = 8;

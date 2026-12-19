@@ -5,7 +5,7 @@
  * turns a sentence into a number for a record: the grower reads the label
  * and types REI and PHI themselves. The label is the law.
  */
-(function (root) {
+(/** @param {any} root */ function (root) {
   'use strict';
 
   const MAX_SENTENCE = 320;

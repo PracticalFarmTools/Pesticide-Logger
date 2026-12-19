@@ -5,7 +5,7 @@
  * L.GeometryUtil): accurate to well under 0.5% for field-sized parcels.
  * Leaflet drawing stays in app.js.
  */
-(function (root) {
+(/** @param {any} root */ function (root) {
   'use strict';
 
   const SQM_PER_ACRE = 4046.8564224;

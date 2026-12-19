@@ -2,7 +2,7 @@
  * Loaded before app.js; also runnable under Node for tests.
  * Business days = Mon–Fri (no holiday calendar — farms should confirm).
  */
-(function (root) {
+(/** @param {any} root */ function (root) {
   'use strict';
 
   // Accepts HH:MM or HH:MM:SS. Appending ":00" to a value that already has

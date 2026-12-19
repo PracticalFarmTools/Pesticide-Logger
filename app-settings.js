@@ -401,7 +401,7 @@ function reshapeAppFormForState() {
   const summary = $('#app-form-shape-summary');
   const showRec = $('#app-show-recommended') && $('#app-show-recommended').checked;
   if (hint) hint.hidden = !showRec;
-  const legend = document.querySelector('.field-req-legend');
+  const legend = /** @type {HTMLElement|null} */ (document.querySelector('.field-req-legend'));
   if (legend) legend.hidden = !showRec;
   const fresh = law ? lawFreshness(law) : { stale: false, reviewBy: '' };
   const honesty = law ? datasetHonestyLine(law, cls) : '';
@@ -761,7 +761,7 @@ function focusMissingField(rawName) {
   const label = document.querySelector(`[data-log-field="${name}"]`);
   if (!label) return;
   label.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  const input = label.querySelector('input, select, textarea');
+  const input = /** @type {HTMLElement|null} */ (label.querySelector('input, select, textarea'));
   if (input) input.focus({ preventScroll: true });
 }
 
@@ -885,7 +885,7 @@ function goLogNext() {
   if (step.field === 'products') {
     revealLogSection('products');
     const find = $('#app-product-filter');
-    const sel = document.querySelector('#app-products .apr-product');
+    const sel = /** @type {HTMLElement|null} */ (document.querySelector('#app-products .apr-product'));
     const target = find || sel;
     if (target && target.scrollIntoView) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
     if (find) find.focus({ preventScroll: true });

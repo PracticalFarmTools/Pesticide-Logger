@@ -124,7 +124,7 @@ function updateLogSectionCollapse() {
     const name = fs.dataset.logSection;
     const expand = sectionShouldExpand(fs);
     fs.classList.toggle('log-section-parked', !expand);
-    const chip = document.querySelector(`.log-section-nav-item[data-jump-section="${name}"]`);
+    const chip = /** @type {HTMLElement|null} */ (document.querySelector(`.log-section-nav-item[data-jump-section="${name}"]`));
     if (chip) {
       const hideChip = !!fs.hidden || !expand;
       chip.hidden = hideChip;
@@ -187,7 +187,7 @@ function initLogSectionNav() {
     const btn = e.target.closest('[data-jump-section]');
     if (!btn) return;
     const name = btn.dataset.jumpSection;
-    const section = document.querySelector(`[data-log-section="${name}"]`);
+    const section = /** @type {HTMLElement|null} */ (document.querySelector(`[data-log-section="${name}"]`));
     if (!section || section.hidden) return;
     const parked = section.classList.contains('log-section-parked');
     if (parked) logPinnedSections.add(name);
@@ -208,7 +208,7 @@ function sectionForMissingField(name) {
     return 'products';
   }
   const label = document.querySelector(`[data-log-field="${resolved}"]`);
-  const fieldset = label && label.closest('[data-log-section]');
+  const fieldset = /** @type {HTMLElement|null} */ (label && label.closest('[data-log-section]'));
   return fieldset ? fieldset.dataset.logSection : null;
 }
 
@@ -427,6 +427,7 @@ function fieldPickerOptions(includeAddNew, emptyLabel) {
   const colliding = typeof FarmScale !== 'undefined'
     ? FarmScale.collidingNameSet(data.fields)
     : {};
+  /** @type {any[]} */
   const opts = [{ value: '', text: emptyLabel, reserved: true }];
   data.fields.slice().sort((a, b) => a.name.localeCompare(b.name)).forEach((f) => {
     opts.push({
@@ -440,6 +441,7 @@ function fieldPickerOptions(includeAddNew, emptyLabel) {
 }
 
 function productPickerOptions(includeAddNew, emptyLabel) {
+  /** @type {any[]} */
   const opts = [{ value: '', text: emptyLabel, reserved: true }];
   data.products.slice().sort((a, b) => a.name.localeCompare(b.name)).forEach((p) => {
     opts.push({
@@ -601,30 +603,30 @@ function addAppProductRow(pre) {
     updateCompliancePreview();
     updateMixEmptyHint();
   });
-  const detailsBtn = row.querySelector('.apr-show-details');
+  const detailsBtn = /** @type {HTMLElement|null} */ (row.querySelector('.apr-show-details'));
   if (detailsBtn) {
     detailsBtn.addEventListener('click', () => {
       row.classList.remove('is-compact');
       detailsBtn.hidden = true;
-      const line = row.querySelector('.apr-compact-line');
+      const line = /** @type {HTMLElement|null} */ (row.querySelector('.apr-compact-line'));
       if (line) line.hidden = true;
     });
   }
 
   if (pre) {
-    row.querySelector('.apr-product').value = pre.productId || '';
+    /** @type {any} */ (row.querySelector('.apr-product')).value = pre.productId || '';
     ensureKeptProductOption(row.querySelector('.apr-product'), pre);
-    row.querySelector('.apr-lot').value = pre.lotNumber || '';
-    row.querySelector('.apr-rate').value = pre.rate ?? '';
-    row.querySelector('.apr-rate-unit').value = pre.rateUnit || 'fl oz';
-    row.querySelector('.apr-total').value = pre.total ?? '';
-    row.querySelector('.apr-total-unit').value = pre.totalUnit || 'fl oz';
+    /** @type {any} */ (row.querySelector('.apr-lot')).value = pre.lotNumber || '';
+    /** @type {any} */ (row.querySelector('.apr-rate')).value = pre.rate ?? '';
+    /** @type {any} */ (row.querySelector('.apr-rate-unit')).value = pre.rateUnit || 'fl oz';
+    /** @type {any} */ (row.querySelector('.apr-total')).value = pre.total ?? '';
+    /** @type {any} */ (row.querySelector('.apr-total-unit')).value = pre.totalUnit || 'fl oz';
     const p = getProduct(pre.productId);
     const rei = pre.reiOverride != null ? pre.reiOverride : (pre.reiHours != null ? pre.reiHours : (p && p.reiHours));
     const phi = pre.phiOverride != null ? pre.phiOverride : (pre.phiDays != null ? pre.phiDays : (p && p.phiDays));
-    row.querySelector('.apr-rei').value = rei ?? '';
-    row.querySelector('.apr-phi').value = phi ?? '';
-    row.querySelector('.apr-omri').checked = !!(pre.omri || (p && p.omri));
+    /** @type {any} */ (row.querySelector('.apr-rei')).value = rei ?? '';
+    /** @type {any} */ (row.querySelector('.apr-phi')).value = phi ?? '';
+    /** @type {any} */ (row.querySelector('.apr-omri')).checked = !!(pre.omri || (p && p.omri));
   } else if (pre == null) {
     // leave empty
   }
@@ -2007,11 +2009,11 @@ function applyDurationVisibility() {
   const wrap = $('#app-show-duration-wrap');
   if (wrap) wrap.hidden = false;
   if (!box || !box.checked) return;
-  const endLabel = document.querySelector('#app-form [data-log-field="end_time"]');
+  const endLabel = /** @type {HTMLElement|null} */ (document.querySelector('#app-form [data-log-field="end_time"]'));
   if (!endLabel) return;
   endLabel.hidden = false;
   endLabel.querySelectorAll('input').forEach((el) => { el.disabled = false; });
-  const row = endLabel.closest('.form-row');
+  const row = /** @type {HTMLElement|null} */ (endLabel.closest('.form-row'));
   if (row) row.hidden = false;
 }
 

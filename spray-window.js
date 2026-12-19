@@ -4,7 +4,7 @@
  * Trust rules: never mix one field's hours into another field's chart;
  * GPS is not a destination field; fail loud; show evidence (coords, model, age).
  */
-(function (root) {
+(/** @param {any} root */ function (root) {
   'use strict';
 
   const DEVICE_KEY = '__device__';

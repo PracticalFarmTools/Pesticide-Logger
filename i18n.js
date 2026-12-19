@@ -4,7 +4,7 @@
  * without a key stay in English. The printed REI posting sheet is skipped
  * so it stays English/Spanish (DO NOT ENTER / NO ENTRE).
  */
-(function (root) {
+(/** @param {any} root */ function (root) {
   'use strict';
 
   function normalizeKey(text) {

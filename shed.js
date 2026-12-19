@@ -7,7 +7,7 @@
  * pesticide record and never touches compliance.
  * Loaded before app.js; also runnable under Node for tests.
  */
-(function (root) {
+(/** @param {any} root */ function (root) {
   'use strict';
 
   const Units = (typeof module !== 'undefined' && module.exports)
@@ -101,6 +101,7 @@
   // Balance from a list of events in one unit. A count is taken at the end
   // of its date and replaces everything up to and including that date.
   function run(events, unit) {
+    /** @type {any} */
     let base = null;
     events.forEach((ev) => {
       if (ev.kind === 'count' && ev.qty && (!base || later(ev, base))) base = ev;

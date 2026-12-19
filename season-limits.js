@@ -3,7 +3,7 @@
  * label; nothing here is looked up online and nothing here changes
  * compliance status. Loaded before app.js; also runnable under Node.
  */
-(function (root) {
+(/** @param {any} root */ function (root) {
   'use strict';
 
   const Units = (typeof module !== 'undefined' && module.exports)

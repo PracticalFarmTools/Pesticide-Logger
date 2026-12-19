@@ -7,7 +7,7 @@
  * core (date, crop, location, applicator, product amount) still applies.
  * privateDutyScope `rupOnly` does the same for a private mix with no RUP.
  */
-(function (root) {
+(/** @param {any} root */ function (root) {
   'use strict';
 
   const CORE_LOG_FIELDS = [
@@ -77,7 +77,7 @@
     if (hours == null) return null;
     const clock = app.endTime || app.startTime || '23:59';
     const start = new Date(`${app.date}T${clock}`);
-    if (isNaN(start)) return null;
+    if (isNaN(start.getTime())) return null;
     return new Date(start.getTime() + hours * 3600 * 1000);
   }
 
@@ -85,7 +85,7 @@
     const days = effectiveIntervalValue(app, 'phiDays');
     if (days == null) return null;
     const d = new Date(`${app.date}T00:00:00`);
-    if (isNaN(d)) return null;
+    if (isNaN(d.getTime())) return null;
     const whole = Math.trunc(days);
     const frac = days - whole;
     d.setDate(d.getDate() + whole);

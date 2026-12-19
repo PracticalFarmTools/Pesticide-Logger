@@ -8,7 +8,7 @@
  * Photos written by this app are JPEG data URLs from canvas.toDataURL.
  * Anything else in IndexedDB must never reach an img src.
  */
-(function (root) {
+(/** @param {any} root */ function (root) {
   'use strict';
 
   const BARCODE_FORMATS = ['upc_a', 'upc_e', 'ean_13', 'ean_8', 'code_128', 'code_39', 'qr_code'];

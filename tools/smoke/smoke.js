@@ -18,8 +18,14 @@ const path = require('path');
 const { chromium } = require('playwright-core');
 
 const BASE = (process.env.SMOKE_URL || 'http://localhost:8000/').replace(/\/?$/, '/');
-const CHROME = process.env.CHROME_PATH ||
-  ['/usr/local/bin/google-chrome', '/usr/bin/google-chrome', '/usr/bin/chromium'].find((p) => fs.existsSync(p));
+const CHROME = process.env.CHROME_PATH || [
+  '/usr/local/bin/google-chrome',
+  '/usr/bin/google-chrome',
+  '/usr/bin/chromium',
+  '/usr/bin/chromium-browser',
+  'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+  'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe'
+].find((p) => fs.existsSync(p));
 const SHOTS = process.env.SMOKE_SHOTS || '';
 const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 ' +
   '(KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
@@ -47,6 +53,9 @@ const LABEL_ENTRUST = {
   phi: [
     { text: 'Do not apply within 1 day of harvest.', page: 22, file: LABEL_FILE, date: 'June 11, 2026', near: 'Sweet corn Field corn' },
     { text: 'Do not apply within 7 days of harvest.', page: 30, file: LABEL_FILE, date: 'June 11, 2026', near: 'Grapes' }
+  ],
+  groups: [
+    { code: '5', kind: 'INSECTICIDE', system: 'IRAC', text: 'GROUP 5 INSECTICIDE', page: 1, file: LABEL_FILE, date: 'June 11, 2026' }
   ]
 };
 
@@ -351,6 +360,8 @@ async function fillFocused(page) {
         await page.locator('#prod-label-finder .label-finder-links').scrollIntoViewIfNeeded();
         await page.screenshot({ path: path.join(SHOTS, 'label-finder.png') });
       }
+      must(/GROUP 5 INSECTICIDE/i.test(await page.textContent('#prod-label-finder')), 'label finder surfaces PRN 2017-1 resistance group box');
+      must((await page.inputValue('#prod-groups')) === '', 'label finder never auto-fills resistance group');
       await page.fill('#prod-epa', '999999-1');
       must(await page.isHidden('#prod-label-finder'), 'a new number closes the old sentences');
       await page.click('#prod-label-find');
@@ -405,6 +416,41 @@ async function fillFocused(page) {
         return { modes: top('#log-mode-new') === top('#log-mode-history'), save: top('#app-save-btn') === top('#app-save-draft-btn') };
       });
       must(rows.modes && rows.save, 'Log / Past sprays and Save / draft each share one row: ' + JSON.stringify(rows));
+      await page.setViewportSize({ width: 400, height: 850 });
+    });
+
+    await stage(page, 'Reports CSV download exports logged sprays via real click', async () => {
+      await page.evaluate(() => document.querySelector('[data-tab="reports"]').click());
+      await page.waitForSelector('#report-csv');
+      const [dl] = await Promise.all([
+        page.waitForEvent('download', { timeout: 10000 }),
+        page.click('#report-csv')
+      ]);
+      const p = await dl.path();
+      must(p && fs.existsSync(p), 'CSV download saved');
+      const csv = fs.readFileSync(p, 'utf8');
+      must(/Date/i.test(csv) && /EPA/i.test(csv) && csv.trim().split(/\r?\n/).length >= 2, 'CSV has header and spray row');
+    });
+
+    await stage(page, 'Desktop 1280px renders all 7 tabs in top nav bar with zero overflow', async () => {
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await page.waitForTimeout(200);
+      const navCheck = await page.evaluate(() => {
+        const hdr = document.querySelector('.app-header').getBoundingClientRect();
+        const nav = document.querySelector('.tab-nav-wrap').getBoundingClientRect();
+        const moreHidden = getComputedStyle(document.getElementById('tab-more')).display === 'none';
+        const items = [...document.querySelectorAll('.tab-btn[data-tab], .tab-more-item')];
+        return {
+          overflowX: document.documentElement.scrollWidth - window.innerWidth,
+          navBelowHeader: Math.abs(nav.top - hdr.bottom) <= 2,
+          moreHidden,
+          visibleCount: items.filter((el) => el.getBoundingClientRect().width > 0).length
+        };
+      });
+      must(navCheck.overflowX === 0 && navCheck.navBelowHeader && navCheck.moreHidden && navCheck.visibleCount === 7,
+        'desktop top nav check: ' + JSON.stringify(navCheck));
+      await page.click('.tab-more-item[data-tab="calculator"]');
+      await page.waitForSelector('#tab-calculator.active');
       await page.setViewportSize({ width: 400, height: 850 });
     });
 

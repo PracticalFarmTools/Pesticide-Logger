@@ -2,7 +2,7 @@
  * Loaded by start.html. Require()-able under Node for tests.
  * Does not register a service worker and does not read farm records.
  */
-(function (root) {
+(/** @param {any} root */ function (root) {
   'use strict';
 
   const STATE_NAMES = {

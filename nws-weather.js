@@ -10,7 +10,7 @@
  * back to hourly rows in °F / mph / inches so the spray-window scorer and
  * stored records keep US customary units.
  */
-(function (root) {
+(/** @param {any} root */ function (root) {
   'use strict';
 
   const BASE = 'https://api.weather.gov';
@@ -127,7 +127,7 @@
       try {
         const parts = new Intl.DateTimeFormat('en-US', {
           timeZone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23'
-        }).formatToParts(d).reduce((acc, p) => { acc[p.type] = p.value; return acc; }, {});
+        }).formatToParts(d).reduce((acc, p) => { acc[p.type] = p.value; return acc; }, /** @type {Record<string, string>} */ ({}));
         return `${parts.year}-${parts.month}-${parts.day}T${parts.hour === '24' ? '00' : parts.hour}:00`;
       } catch (e) { /* unknown zone: device local below */ }
     }

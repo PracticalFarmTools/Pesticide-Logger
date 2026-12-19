@@ -8,7 +8,7 @@
  *
  * Photos stay in a separate IDB store and are never part of this JSON.
  */
-(function (root) {
+(/** @param {any} root */ function (root) {
   'use strict';
 
   const STORE_KEY = 'pesticide-logger.v2';

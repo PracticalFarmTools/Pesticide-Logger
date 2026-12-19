@@ -5,7 +5,7 @@
  * Current packs wrap { kind, packVersion, farm, photos } so a phone→PC
  * move keeps label/lot photos. JPEG-only: anything else is dropped.
  */
-(function (root) {
+(/** @param {any} root */ function (root) {
   'use strict';
 
   const KIND = 'pesticide-logger-backup';

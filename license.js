@@ -15,7 +15,7 @@
  * Loaded before app.js in the browser; require()-able under Node for tests
  * and for the owner key tools.
  */
-(function (root) {
+(/** @param {any} root */ function (root) {
   'use strict';
 
   // Set by tools/generate-signing-keys.js. Private key stays in keys/ (gitignored).

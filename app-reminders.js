@@ -40,7 +40,7 @@ function reminderEvents() {
   sortedApps().forEach(a => {
     const rei = Compliance.reiExpiry(a);
     if (rei) {
-      const dh = (rei - t) / 3600000;
+      const dh = (rei.getTime() - t.getTime()) / 3600000;
       if (dh > 0 && dh <= 1) {
         events.push({ key: `rei-soon-${a.id}`, title: 'REI ends within an hour',
           body: `${a.fieldName}: re-entry allowed after ${rei.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })} (${appProductsLabel(a)})` });
@@ -51,8 +51,8 @@ function reminderEvents() {
     }
     const phi = Compliance.phiDate(a);
     if (phi) {
-      const dd = Math.floor((phi - t) / 86400000);
-      if (dd === 0 || (phi <= t && t - phi < 86400000)) {
+      const dd = Math.floor((phi.getTime() - t.getTime()) / 86400000);
+      if (dd === 0 || (phi <= t && t.getTime() - phi.getTime() < 86400000)) {
         events.push({ key: `phi-clear-${a.id}-${a.date}`, title: 'Earliest harvest date reached',
           body: `${a.crop || a.fieldName}: PHI complete for ${appProductsLabel(a)} sprayed ${fmtDate(a.date)}` });
       }

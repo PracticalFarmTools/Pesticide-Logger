@@ -509,7 +509,7 @@ function toast(msg) {
 // A sticky Save bar sits just above the tab nav; the toast goes above it
 // so "Save incomplete draft" and friends stay visible.
 function liftToastAboveSaveBar(el) {
-  const bar = document.querySelector('.tab-panel.active .sticky-actions');
+  const bar = /** @type {HTMLElement|null} */ (document.querySelector('.tab-panel.active .sticky-actions'));
   let lift = '';
   if (bar && bar.offsetParent) {
     const r = bar.getBoundingClientRect();
@@ -526,7 +526,8 @@ window.addEventListener('scroll', () => {
 }, { passive: true });
 
 document.addEventListener('pointerdown', (e) => {
-  if (!e.target.closest || !e.target.closest('#toast')) dismissToast();
+  const target = /** @type {Element|null} */ (e.target instanceof Element ? e.target : null);
+  if (!target || !target.closest('#toast')) dismissToast();
 }, true);
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') dismissToast();
@@ -581,7 +582,7 @@ function fmtNum(n, maxDec = 2) {
 function fmtDate(iso) {
   if (!iso) return '—';
   const d = new Date(iso + (iso.length === 10 ? 'T12:00:00' : ''));
-  if (isNaN(d)) return iso;
+  if (isNaN(d.getTime())) return iso;
   return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
 }
 
@@ -727,13 +728,16 @@ if ($('#tab-more')) $('#tab-more').addEventListener('click', (e) => {
 });
 $$('.tab-more-item').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
 document.addEventListener('click', (e) => {
-  if (!e.target.closest('.tab-nav-wrap')) closeMoreMenu();
+  const target = /** @type {Element|null} */ (e.target instanceof Element ? e.target : null);
+  if (!target || !target.closest('.tab-nav-wrap')) closeMoreMenu();
 });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') closeMoreMenu();
 });
 document.body.addEventListener('click', (e) => {
-  const goto = e.target.closest('[data-goto]');
+  const target = /** @type {Element|null} */ (e.target instanceof Element ? e.target : null);
+  if (!target) return;
+  const goto = /** @type {HTMLElement|null} */ (target.closest('[data-goto]'));
   if (goto) {
     if (goto.dataset.goto === 'first-run') {
       showTab('dashboard');
@@ -759,11 +763,11 @@ document.body.addEventListener('click', (e) => {
       renderAppList();
     }
   }
-  const closeDialog = e.target.closest('[data-close-dialog]');
+  const closeDialog = target.closest('[data-close-dialog]');
   if (closeDialog) closeDialog.closest('dialog')?.close();
-  const missingChip = e.target.closest('[data-missing-field]');
+  const missingChip = /** @type {HTMLElement|null} */ (target.closest('[data-missing-field]'));
   if (missingChip) focusMissingField(missingChip.dataset.missingField);
-  const scrollTarget = e.target.closest('[data-scroll-to]');
+  const scrollTarget = /** @type {HTMLElement|null} */ (target.closest('[data-scroll-to]'));
   if (scrollTarget) document.getElementById(scrollTarget.dataset.scrollTo)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
 
@@ -783,7 +787,7 @@ document.body.addEventListener('click', (e) => {
     const label = document.getElementById('tabbtn-' + key) || document.getElementById('tabmore-' + key);
     if (label) p.setAttribute('aria-labelledby', label.id);
   });
-  const nav = document.querySelector('.tab-nav');
+  const nav = /** @type {HTMLElement|null} */ (document.querySelector('.tab-nav'));
   if (!nav) return;
   nav.addEventListener('keydown', (e) => {
     const keys = ['ArrowLeft', 'ArrowRight', 'Home', 'End'];

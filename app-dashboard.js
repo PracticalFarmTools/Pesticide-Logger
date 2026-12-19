@@ -352,7 +352,7 @@ function renderDashboard() {
                 <div class="what">${esc(appProductsLabel(a))} · sprayed ${fmtDate(a.date)}</div>
               </div>
               <div class="when">harvest ${d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}<br>
-                <span class="card-hint">${countOf(Math.ceil((d - now()) / 86400000), 'day')}</span>
+                <span class="card-hint">${countOf(Math.ceil((d.getTime() - now().getTime()) / 86400000), 'day')}</span>
               </div>
             </div>`).join('')
       : `<p class="empty-note">No PHI countdowns from records that have label PHI entered.</p>`;
@@ -417,9 +417,9 @@ function renderDashboard() {
   // Cert expiry nudge
   if (data.settings.certExpiry) {
     const exp = new Date(data.settings.certExpiry + 'T00:00:00');
-    const days = Math.ceil((exp - now()) / 86400000);
-    if (days <= 60 && days > 0 && !renderDashboard._certWarned) {
-      renderDashboard._certWarned = true;
+    const days = Math.ceil((exp.getTime() - now().getTime()) / 86400000);
+    if (days <= 60 && days > 0 && !/** @type {any} */ (renderDashboard)._certWarned) {
+      /** @type {any} */ (renderDashboard)._certWarned = true;
       toast(`Heads up: your applicator certification expires in ${days} days.`);
     }
   }

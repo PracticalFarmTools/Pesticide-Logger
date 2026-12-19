@@ -8,6 +8,7 @@ on:
 
 jobs:
   verify:
+    name: Unit tests, linters & checkJs
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -39,3 +40,42 @@ jobs:
           out="$(node tools/check-i18n-keys.js)"
           echo "$out"
           echo "$out" | grep -q "Nothing stale"
+
+      - name: Static type-check client & API JS (tsc --checkJs --noEmit)
+        run: |
+          npx -y -p typescript@5.7.3 tsc -p jsconfig.json
+          npx -y -p typescript@5.7.3 tsc -p tools/tsconfig.api.json
+
+  e2e:
+    name: Browser E2E (Playwright)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install smoke test runner dependencies
+        working-directory: tools/smoke
+        run: npm ci
+
+      - name: Ensure Chromium / Chrome is available
+        working-directory: tools/smoke
+        run: |
+          if [ ! -x /usr/bin/google-chrome ] && [ ! -x /usr/bin/chromium ]; then
+            npx playwright-core install chromium --with-deps
+          fi
+
+      - name: Run full browser E2E suite (smoke + features)
+        run: node tools/smoke/run-all.js
+
+      - name: Upload failure screenshot
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-failure-screenshot
+          path: tools/smoke/smoke-failure.png
+          if-no-files-found: ignore

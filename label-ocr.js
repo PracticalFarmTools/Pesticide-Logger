@@ -16,7 +16,7 @@
  *    epaRegNo, which the EPA lookup itself verifies), so callers must always
  *    treat it as an editable suggestion, never write it unconfirmed.
  */
-(function (root) {
+(/** @param {any} root */ function (root) {
   'use strict';
 
   // Same pattern api/epa.js validates server-side — keep these in sync.

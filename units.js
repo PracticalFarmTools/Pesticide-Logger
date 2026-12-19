@@ -5,7 +5,7 @@
  *
  * Loaded before app.js; require()-able under Node for tests.
  */
-(function (root) {
+(/** @param {any} root */ function (root) {
   'use strict';
 
   const GAL_L = 3.785411784;          // US liquid gallon

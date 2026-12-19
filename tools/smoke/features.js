@@ -7,8 +7,15 @@ const path = require('path');
 const { chromium } = require('playwright-core');
 
 const BASE = (process.env.SMOKE_URL || 'http://localhost:8000/').replace(/\/?$/, '/');
-const CHROME = process.env.CHROME_PATH || '/usr/local/bin/google-chrome';
-const SHOTS = process.env.SMOKE_SHOTS || '/tmp/feature-shots';
+const CHROME = process.env.CHROME_PATH || [
+  '/usr/local/bin/google-chrome',
+  '/usr/bin/google-chrome',
+  '/usr/bin/chromium',
+  '/usr/bin/chromium-browser',
+  'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+  'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe'
+].find((p) => fs.existsSync(p));
+const SHOTS = process.env.SMOKE_SHOTS || '';
 
 const farm = {
   version: 6,
@@ -45,7 +52,7 @@ const farm = {
 function must(cond, msg) { if (!cond) throw new Error(msg); }
 
 (async () => {
-  fs.mkdirSync(SHOTS, { recursive: true });
+  if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
   const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox'] });
   const ctx = await browser.newContext({ viewport: { width: 400, height: 850 } });
   await ctx.addInitScript((raw) => {
@@ -74,7 +81,7 @@ function must(cond, msg) { if (!cond) throw new Error(msg); }
   const shedText = await page.textContent('#shed-list');
   must(shedText.includes('10 gal') || shedText.includes('9.84 gal') || /9\.8/.test(shedText), 'shed on hand: ' + shedText);
   must(/lot A1/.test(shedText), 'lot line: ' + shedText);
-  await page.screenshot({ path: path.join(SHOTS, 'shed.png') });
+  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'shed.png') });
 
   await page.click('#shed-back');
   await page.click('[data-edit-product="p1"]');
@@ -102,7 +109,7 @@ function must(cond, msg) { if (!cond) throw new Error(msg); }
   await page.click('#calc-save-plan');
   await page.waitForSelector('#calc-plans-card:not([hidden])');
   must((await page.textContent('#calc-plans-list')).includes('North 40'), 'work order card');
-  await page.screenshot({ path: path.join(SHOTS, 'work-order.png') });
+  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'work-order.png') });
 
   await page.click('.tab-btn[data-tab="log"]');
   await page.waitForSelector('#plan-strip:not([hidden]) .chip');
@@ -128,7 +135,7 @@ function must(cond, msg) { if (!cond) throw new Error(msg); }
   await page.selectOption('#site-kind', 'bees');
   await page.click('#site-form button[type="submit"]');
   await page.waitForFunction(() => /Miller hives/.test(document.querySelector('#site-list').textContent));
-  await page.screenshot({ path: path.join(SHOTS, 'site-pin.png') });
+  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'site-pin.png') });
 
   await page.click('.tab-btn[data-tab="log"]');
   await page.selectOption('#app-field', 'f1');
@@ -140,7 +147,7 @@ function must(cond, msg) { if (!cond) throw new Error(msg); }
   await page.click('#app-site-warn button');
   const note = await page.inputValue('#app-sensitive-sites');
   must(/Miller hives/.test(note), 'add to note: ' + note);
-  await page.screenshot({ path: path.join(SHOTS, 'downwind.png') });
+  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'downwind.png') });
 
   await page.click('#tab-more');
   await page.click('#tab-more-menu [data-tab="reports"]');
@@ -159,7 +166,7 @@ function must(cond, msg) { if (!cond) throw new Error(msg); }
   const wall = await page.textContent('#wall-screen');
   must(/Book as of the last gather/.test(wall), 'wall honesty line');
   must(/REI|PHI/.test(wall), 'wall rows');
-  await page.screenshot({ path: path.join(SHOTS, 'wall.png') });
+  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'wall.png') });
   await page.click('#wall-close');
 
   must(!errors.length, 'page errors: ' + errors.join(' | '));

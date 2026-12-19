@@ -1,0 +1,23 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM"],
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "noResolve": true,
+    "strict": false,
+    "noImplicitAny": false
+  },
+  "include": [
+    "../api/*.js",
+    "../types/api-node.d.ts"
+  ],
+  "exclude": [
+    "../api/_vendor/**",
+    "../api/_data/**"
+  ]
+}
